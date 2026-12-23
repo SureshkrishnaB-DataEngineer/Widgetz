@@ -8,8 +8,9 @@
 - **Last updated:** 2026-12-23
 - **Active branch:** `main`
 - **Current development phase:** Phase 1 — Core MVP (`NEEDS TESTING` on real devices)
-- **Exact task completed last:** `TASK-100`–`TASK-115` implemented & compiled; `TASK-116` automated checks passed (`8/8` unit tests, debug APK built, `0` lint errors).
-- **Next recommended task:** Real-device QA (`TASK-116`: verify `TC-001`–`TC-010` on physical devices across 5 OEM brands, add Compose UI / Room tests, and inspect GitHub Actions CI run).
+- **Exact task completed last:** `TASK-102` (GitHub Actions CI + automated APK pre-release `v0.1.0-alpha.1` passed: run `51317453063`).
+- **Downloadable test APK:** `https://github.com/SureshkrishnaB-DataEngineer/Widgetz/releases/download/v0.1.0-alpha.1/Widgetz-v0.1.0-alpha.1-debug.apk` (SHA-256 `638f79cc8e0b2cbf9a08c02d6d65ce2f88afd500de8c5438e71e59aed99821de`).
+- **Next recommended task:** Real-device QA (`TASK-116`: verify `TC-001`–`TC-010` on physical devices across 5 OEM brands and add Compose UI / Room tests).
 - **Overall app code status:** **15-module Android app compiles cleanly (`app/build/outputs/apk/debug/app-debug.apk`).**
 
 ---

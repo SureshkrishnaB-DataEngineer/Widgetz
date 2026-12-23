@@ -22,7 +22,7 @@
 |---|---|---|---|---|---|---|
 | `TASK-100` | Resolve open setup decisions with zero-cost choices (`DEC-002`–`DEC-006`) | Critical | `TASK-003` | Phase 1 | `COMPLETED` | 2026-12-23 |
 | `TASK-101` | Add `.gitignore`, Gradle wrapper `8.11.1`, version catalog, and 15-module Kotlin/Jetpack Compose scaffold (`minSdk = 29`, `targetSdk = 36`) | Critical | `TASK-100` | Phase 1 | `COMPLETED` | 2026-12-23 |
-| `TASK-102` | Set up GitHub Actions CI workflow (`.github/workflows/android-ci.yml`: unit tests, debug build, lint) | High | `TASK-101` | Phase 1 | `NEEDS TESTING` | — |
+| `TASK-102` | Set up GitHub Actions CI workflow (`.github/workflows/android-ci.yml`: unit tests, debug APK artifact, lint, pre-release on `v*` tags) | High | `TASK-101` | Phase 1 | `COMPLETED` | 2026-12-23 |
 | `TASK-103` | Build `core:designsystem` (Liquid Glass tokens, `#5B4BE1`/`#19B5C9`/`#17152F`, Light/Dark/AMOLED/System, Material You opt-in, Reduce transparency, 8 dp grid, shared loading/empty/error/offline components) | Critical | `TASK-101` | Phase 1 | `COMPLETED` | 2026-12-23 |
 | `TASK-104` | Build `core:database` (Room v1, 9 tables, seed catalog), `core:datastore`, `core:network` (Open-Meteo), and `core:data` repositories + unit tests | Critical | `TASK-101` | Phase 1 | `COMPLETED` | 2026-12-23 |
 | `TASK-105` | Build `core:permissions` (live state reader, zero launch prompts) and `core:restore` (snapshot + "Restore my original look" + procedural wallpaper renderer) | High | `TASK-104` | Phase 1 | `COMPLETED` | 2026-12-23 |
