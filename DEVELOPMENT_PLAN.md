@@ -76,4 +76,4 @@
   - Full privacy/Play Console pre-launch audit (zero personal data from Accessibility, ad placement checks, account deletion).
 - **Completion Criteria (`widgets.pdf` §10):**
   - Moderation, billing, and privacy checks pass.
-- **Current Status:** `NEEDS TESTING` *(all P3 features implemented across 20 modules with `standard`/`full` flavors per `DEC-009`; `v0.3.1-alpha.1` CI green. Latest commit wires `Phase3OverlaysSection`, Launcher smart folders/transitions, and Backup v2 — pending CI confirmation & real-device QA. Live Play Billing/cloud moderation require external Play Console/cloud setup).*
+- **Current Status:** `NEEDS TESTING` *(all P3 features implemented across 20 modules with `standard`/`full` flavors per `DEC-009`; `v0.3.1-alpha.1` CI `51328526875` and `TASK-307` wiring fixes `069b0d0` CI `51329798727` PASSED. Pending real-device QA. Live Play Billing/cloud moderation require external Play Console/cloud setup).*

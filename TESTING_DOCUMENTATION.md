@@ -1,7 +1,7 @@
 # TESTING_DOCUMENTATION.md
 
 > Test strategy, quality targets, test case matrix, and execution log.
-> **Current status:** `PARTIALLY COMPLETED` — `v0.3.0-alpha.1` (`20/20` unit tests, `0` lint errors) and `v0.3.1-alpha.1` (Play Protect `standard`/`full` CI `51328526875`) passed. New `TASK-307` tests (`BackupPayloadCodecTest`, `LauncherPageTransitionTest`) await GitHub Actions CI after local VM hit Maven Central HTTP 429. Real-device QA pending.
+> **Current status:** `PARTIALLY COMPLETED` — `v0.3.0-alpha.1` (`20/20` unit tests, `0` lint errors), `v0.3.1-alpha.1` (`standard`/`full` CI `51328526875`), and `TASK-307` (`069b0d0`, CI `51329798727`: unit tests incl. `+7` new tests, `assembleStandardDebug`, `assembleFullDebug`, `lintStandardDebug`) all passed. Real-device QA pending.
 
 ---
 
@@ -47,7 +47,8 @@
 | 2026-12-23 | Phase 2 (`TASK-211`) | `./gradlew testDebugUnitTest :app:assembleDebug :app:lintDebug` (Cloud VM, 19 modules) | 16 | 0 | Added `GlassTierResolverTest` (4/4), `IconPackFilterParserTest` (2/2), `AiThemeEngineTest` (2/2). Built `app-debug.apk` (`64 MB`, `v0.2.0-alpha.1`). Lint: **0 errors**, 54 version-update warnings. |
 | 2026-12-23 | Phase 3 (`TASK-306`) | `./gradlew testDebugUnitTest :app:assembleDebug :app:lintDebug` (Cloud VM, 20 modules) | 20 | 0 | Added `SmartFolderCategorizerTest` (1/1), `AiSafetyAndQuotaTest` (2/2), `CommunityCatalogTest` (1/1). Built `app-debug.apk` (`64 MB`, `v0.3.0-alpha.1`). Lint: **0 errors**, 54 version-update warnings. |
 | 2026-12-23 | Fix (`v0.3.1-alpha.1`) | `./gradlew :app:assembleStandardDebug :app:lintStandardDebug` + merged manifest audit | — | 0 | `BUILD SUCCESSFUL` (`1m 53s`). Verified zero `BIND_ACCESSIBILITY_SERVICE`, `BIND_NOTIFICATION_LISTENER_SERVICE`, `SYSTEM_ALERT_WINDOW`, or SMS permissions in merged `standardDebug` manifest. CI run `51328526875` passed. |
-| 2026-12-23 | Phase 3 (`TASK-307`) | `./gradlew testDebugUnitTest :app:assembleStandardDebug :app:assembleFullDebug :app:lintStandardDebug` (Local VM) | — | — | Blocked locally by Maven Central `HTTP/2 429` resolving `com.google.devtools.ksp:2.1.0-1.0.29`. Pushing to `main` for GitHub Actions `Android CI` verification. |
+| 2026-12-23 | Phase 3 (`TASK-307`) | `./gradlew testDebugUnitTest :app:assembleStandardDebug :app:assembleFullDebug :app:lintStandardDebug` (Local VM) | — | — | Blocked locally by Maven Central `HTTP/2 429` resolving `com.google.devtools.ksp:2.1.0-1.0.29`. |
+| 2026-12-23 | Phase 3 (`TASK-307`) | GitHub Actions `Android CI` run `51329798727` (`069b0d0`) | — | 0 | **PASSED** (`2m20s`). `testDebugUnitTest` (`35s`, ran `:core:data` & `:feature:launcher` incl. +7 new tests), `:app:assembleStandardDebug :app:assembleFullDebug` (`13s`), `:app:lintStandardDebug` (`51s`). Exact per-test count not printed in Gradle default log; zero failures. |
 
 ## 5. Fixed Issues During Initial Build
 1. `:core:restore` could not access `androidx.room.RoomDatabase` supertype — changed `room-runtime`/`room-ktx` to `api(...)` in `core/database/build.gradle.kts`.

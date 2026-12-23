@@ -5,8 +5,8 @@
 
 - **Last updated:** 2026-12-23
 - **Active phase:** Phase 3 — Ecosystem, Overlays & Monetization (`NEEDS TESTING` on real devices)
-- **Codebase state:** **All 3 roadmap phases implemented across 20 Gradle modules (`v0.3.1-alpha.1` + Phase 3 wiring fixes), dual `standard`/`full` flavors (`DEC-009`).** Latest wiring fixes (overlays rendered in Studio, smart folders & page transitions wired in Launcher, Backup v2 export/import) pending CI & device verification.
-- **Next milestone:** Confirm green GitHub Actions CI run for Phase 3 wiring fixes, test `standard` APK on real Android devices, then optional production rollout (Play Console signing, Play Billing merchant setup, Firebase Auth/Firestore & deployed Cloudflare Worker proxy).
+- **Codebase state:** **All 3 roadmap phases implemented across 20 Gradle modules (`v0.3.1-alpha.1` + `TASK-307` commit `069b0d0`), dual `standard`/`full` flavors (`DEC-009`), CI `51329798727` PASSED.**
+- **Next milestone:** Optionally tag `v0.3.2-alpha.1` to publish updated pre-release APKs with `TASK-307` fixes, test `standard` APK on real Android devices, then optional production rollout (Play Console signing, Play Billing merchant setup, Firebase Auth/Firestore & deployed Cloudflare Worker proxy).
 
 ---
 
