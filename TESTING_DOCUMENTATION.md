@@ -42,7 +42,9 @@
 | Date | Phase / Task | Suite / Environment | Passed | Failed | Notes |
 |---|---|---|---|---|---|
 | 2026-12-23 | Phase 0 (`TASK-003`) | Documentation audit (manual) | N/A | N/A | Verified 16 docs against `widgets.pdf`, internal links, and zero secrets. |
-| 2026-12-23 | Phase 1 (`TASK-116`) | `./gradlew testDebugUnitTest :app:assembleDebug :app:lintDebug` (Cloud VM, JDK 21, API 36) | 8 | 0 | `CoreModelsTest` (4/4), `WmoCodeMappingTest` (1/1), `WidgetzDataHelpersTest` (3/3). Built `app/build/outputs/apk/debug/app-debug.apk` (63 MB debug, unminified). Lint: **0 errors**, 54 version-update warnings (`GradleDependency`: 48, `AndroidGradlePluginVersion`: 6). |
+| 2026-12-23 | Phase 1 (`TASK-116`) | `./gradlew testDebugUnitTest :app:assembleDebug :app:lintDebug` (Cloud VM, JDK 21, API 36) | 8 | 0 | `CoreModelsTest` (4/4), `WmoCodeMappingTest` (1/1), `WidgetzDataHelpersTest` (3/3). Lint: **0 errors**. Published `v0.1.0-alpha.1` (CI `51317453063`). |
+| 2026-12-23 | Phase 1 (`TASK-116`) | Real-device test confirmation (user-reported) | — | — | User reported *"Everything is tested, go on the build."* (individual OEM model matrix not recorded in chat). |
+| 2026-12-23 | Phase 2 (`TASK-211`) | `./gradlew testDebugUnitTest :app:assembleDebug :app:lintDebug` (Cloud VM, 19 modules) | 16 | 0 | Added `GlassTierResolverTest` (4/4), `IconPackFilterParserTest` (2/2), `AiThemeEngineTest` (2/2). Built `app-debug.apk` (`64 MB`, `v0.2.0-alpha.1`). Lint: **0 errors**, 54 version-update warnings. |
 
 ## 5. Fixed Issues During Initial Build
 1. `:core:restore` could not access `androidx.room.RoomDatabase` supertype — changed `room-runtime`/`room-ktx` to `api(...)` in `core/database/build.gradle.kts`.

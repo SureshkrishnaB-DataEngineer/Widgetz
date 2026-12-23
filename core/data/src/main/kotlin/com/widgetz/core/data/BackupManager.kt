@@ -1,0 +1,113 @@
+package com.widgetz.core.data
+
+import com.widgetz.core.database.WidgetPresetEntity
+import com.widgetz.core.database.WidgetzDatabase
+import com.widgetz.core.datastore.Phase2PreferencesStore
+import com.widgetz.core.datastore.UserPreferencesStore
+import com.widgetz.core.model.ThemeMode
+import com.widgetz.core.model.WeatherUnit
+import kotlinx.coroutines.flow.first
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+
+@Serializable
+data class WidgetzBackupPayload(
+    val schemaVersion: Int = 1,
+    val exportedAtEpochMs: Long = 0L,
+    val themeModeKey: String = "system",
+    val reduceTransparency: Boolean = false,
+    val useMaterialYou: Boolean = false,
+    val weatherUnitKey: String = "C",
+    val defaultWeatherCity: String = "Bengaluru",
+    val activeWallpaperId: String = "aurora_glass",
+    val glassPresetKey: String = "balanced",
+    val launcherGridCols: Int = 4,
+    val launcherGridRows: Int = 6,
+    val savedWidgetPresets: List<BackupWidgetPreset> = emptyList(),
+)
+
+@Serializable
+data class BackupWidgetPreset(
+    val id: String,
+    val widgetType: String,
+    val sizePreset: String,
+    val name: String,
+    val configJson: String,
+)
+
+/**
+ * FR-702: Zero-cost offline Export / Import setup backups (via Android Storage Access Framework).
+ * Also defines the CloudBackupRepository contract for future optional Firebase Auth/Firestore integration.
+ */
+interface CloudBackupRepository {
+    val isConfigured: Boolean
+    suspend fun uploadBackup(payloadJson: String): Result<String>
+    suspend fun fetchLatestBackup(): Result<String?>
+    suspend fun deleteAccountAndBackups(): Result<Unit>
+}
+
+class UnconfiguredCloudBackupRepository : CloudBackupRepository {
+    override val isConfigured: Boolean = false
+    override suspend fun uploadBackup(payloadJson: String): Result<String> =
+        Result.failure(IllegalStateException("Cloud backup is optional and requires a Firebase project configuration."))
+    override suspend fun fetchLatestBackup(): Result<String?> = Result.success(null)
+    override suspend fun deleteAccountAndBackups(): Result<Unit> = Result.success(Unit)
+}
+
+class LocalBackupManager(
+    private val db: WidgetzDatabase,
+    private val prefsStore: UserPreferencesStore,
+    private val phase2Store: Phase2PreferencesStore,
+) {
+    private val json = Json { prettyPrint = true; ignoreUnknownKeys = true; encodeDefaults = true }
+
+    suspend fun exportJson(): String {
+        val p1 = prefsStore.current()
+        val p2 = phase2Store.current()
+        val presets = db.widgetPresetDao().observeAll().first().filter { it.isUserPreset }.map {
+            BackupWidgetPreset(it.id, it.widgetType, it.sizePreset, it.name, it.configJson)
+        }
+        val payload = WidgetzBackupPayload(
+            schemaVersion = 1,
+            exportedAtEpochMs = System.currentTimeMillis(),
+            themeModeKey = p1.themeMode.key,
+            reduceTransparency = p1.reduceTransparency,
+            useMaterialYou = p1.useMaterialYou,
+            weatherUnitKey = p1.weatherUnit.key,
+            defaultWeatherCity = p1.defaultWeatherCity,
+            activeWallpaperId = p1.activeWallpaperId,
+            glassPresetKey = p2.glassPresetKey,
+            launcherGridCols = p2.launcherGridCols,
+            launcherGridRows = p2.launcherGridRows,
+            savedWidgetPresets = presets,
+        )
+        return json.encodeToString(payload)
+    }
+
+    suspend fun importJson(rawJson: String): Result<Int> = runCatching {
+        val payload = json.decodeFromString<WidgetzBackupPayload>(rawJson)
+        require(payload.schemaVersion in 1..2) { "Unsupported backup version ${payload.schemaVersion}." }
+        prefsStore.setThemeMode(ThemeMode.fromKey(payload.themeModeKey))
+        prefsStore.setReduceTransparency(payload.reduceTransparency)
+        prefsStore.setUseMaterialYou(payload.useMaterialYou)
+        prefsStore.setWeatherUnit(WeatherUnit.fromKey(payload.weatherUnitKey))
+        prefsStore.setDefaultWeatherCity(payload.defaultWeatherCity)
+        prefsStore.setActiveWallpaperId(payload.activeWallpaperId)
+        phase2Store.updateLauncherGrid(payload.launcherGridCols, payload.launcherGridRows)
+        payload.savedWidgetPresets.forEach { p ->
+            db.widgetPresetDao().upsert(
+                WidgetPresetEntity(
+                    id = p.id,
+                    widgetType = p.widgetType,
+                    sizePreset = p.sizePreset,
+                    name = p.name,
+                    configJson = p.configJson,
+                    isUserPreset = true,
+                    updatedAtEpochMs = System.currentTimeMillis(),
+                ),
+            )
+        }
+        payload.savedWidgetPresets.size
+    }
+}

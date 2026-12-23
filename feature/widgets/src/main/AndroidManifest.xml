@@ -71,5 +71,53 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_notes_info" />
         </receiver>
+
+        <receiver
+            android:name="com.widgetz.feature.widgets.glance.QuickControlsWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_quick_desc">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_quick_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.widgetz.feature.widgets.glance.MusicWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_music_desc">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_music_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.widgetz.feature.widgets.glance.HabitsWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_habits_desc">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_habits_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.widgetz.feature.widgets.glance.SearchContactsWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_search_desc">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_search_info" />
+        </receiver>
     </application>
 </manifest>

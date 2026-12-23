@@ -21,8 +21,11 @@ import kotlinx.serialization.json.Json
         IconPackEntity::class,
         CustomIconOverrideEntity::class,
         RestoreSnapshotEntity::class,
+        LauncherItemEntity::class,
+        HabitEntryEntity::class,
+        NavBarPresetEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = false,
 )
 abstract class WidgetzDatabase : RoomDatabase() {
@@ -34,6 +37,9 @@ abstract class WidgetzDatabase : RoomDatabase() {
     abstract fun weatherCacheDao(): WeatherCacheDao
     abstract fun iconDao(): IconDao
     abstract fun restoreSnapshotDao(): RestoreSnapshotDao
+    abstract fun launcherItemDao(): LauncherItemDao
+    abstract fun habitDao(): HabitDao
+    abstract fun navBarPresetDao(): NavBarPresetDao
 
     companion object {
         @Volatile
@@ -45,7 +51,7 @@ abstract class WidgetzDatabase : RoomDatabase() {
                     context.applicationContext,
                     WidgetzDatabase::class.java,
                     "widgetz_db",
-                ).build().also { instance = it }
+                ).addMigrations(MIGRATION_1_2).build().also { instance = it }
             }
     }
 }
@@ -110,11 +116,26 @@ object BundledSeedCatalog {
         NoteTodoItemEntity("note_1", null, "note", "Welcome to Widgetz! Tap + to add your own note or to-do.", false, null, 0),
     )
 
+    fun habitSeed(): List<HabitEntryEntity> = listOf(
+        HabitEntryEntity("habit_water", "Hydration", 8, 3, 4, "2026-12-23"),
+        HabitEntryEntity("habit_walk", "Walk 6,000 steps", 6000, 2400, 2, "2026-12-23"),
+    )
+
+    fun navBarPresetSeed(): List<NavBarPresetEntity> = listOf(
+        NavBarPresetEntity("nav_pill", "Liquid pill", "liquid_pill", 22, 42, 0.72f, 0xFF5B4BE1, "home", "lock_hint", true, true),
+        NavBarPresetEntity("nav_neon", "Neon line", "neon_line", 10, 52, 0.85f, 0xFF19B5C9, "home", "recents", true, true),
+        NavBarPresetEntity("nav_dock", "Glass dock", "glass_dock", 40, 82, 0.58f, 0xFFFFFFFF, "home", "back", true, true),
+        NavBarPresetEntity("nav_wave", "Gradient wave", "gradient_wave", 18, 60, 0.78f, 0xFFF472B6, "home", "none", true, true),
+        NavBarPresetEntity("nav_dots", "Animated dots", "animated_dots", 16, 48, 0.80f, 0xFFA855F7, "home", "recents", true, true),
+    )
+
     suspend fun seedIfNeeded(db: WidgetzDatabase) {
         db.wallpaperDao().insertAllIgnore(wallpapers())
         db.iconDao().insertPacksIgnore(iconPacks())
         db.themeDao().insertAllIgnore(themes())
         db.widgetPresetDao().insertAllIgnore(widgetPresets())
         db.noteTodoDao().insertAllIgnore(noteTodoSeed())
+        db.habitDao().insertAllIgnore(habitSeed())
+        db.navBarPresetDao().insertAllIgnore(navBarPresetSeed())
     }
 }

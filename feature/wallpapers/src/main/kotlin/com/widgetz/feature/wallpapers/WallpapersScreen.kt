@@ -74,12 +74,15 @@ import kotlinx.coroutines.withContext
 fun WallpapersScreen(
     repository: WidgetzRepository,
     preferencesStore: UserPreferencesStore,
+    phase2Store: com.widgetz.core.datastore.Phase2PreferencesStore,
     restoreManager: RestoreManager,
     onShowMessage: (String) -> Unit,
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     val tokens = MaterialTheme.widgetzTokens
     val scope = rememberCoroutineScope()
     val wallpapers by repository.observeWallpapers().collectAsStateWithLifecycle(initialValue = null)
+    val p2 by phase2Store.flow.collectAsStateWithLifecycle(initialValue = com.widgetz.core.datastore.Phase2Preferences())
 
     var selectedCategory by remember { mutableStateOf("All") }
     var previewItem by remember { mutableStateOf<WallpaperItem?>(null) }
@@ -97,6 +100,50 @@ fun WallpapersScreen(
             color = tokens.onBackdrop,
             modifier = Modifier.padding(horizontal = WidgetzSpacing.Grid2, vertical = WidgetzSpacing.Grid2),
         )
+
+        // Phase 2: Live Parallax & Auto-Changing Wallpapers (FR-303, FR-304)
+        com.widgetz.core.designsystem.components.LiquidGlassSurface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = WidgetzSpacing.Grid2)
+                .padding(bottom = 10.dp),
+            cornerRadius = 20.dp,
+        ) {
+            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Aurora Parallax (Live)", style = MaterialTheme.typography.titleMedium, color = tokens.onBackdrop)
+                        Text("Reacts gently to tilt; pauses when hidden", style = MaterialTheme.typography.labelMedium, color = tokens.onBackdropMuted)
+                    }
+                    TextButton(onClick = {
+                        runCatching { context.startActivity(WidgetzLiveWallpaperService.openLiveWallpaperPickerIntent(context)) }
+                            .onFailure { onShowMessage("Live wallpaper picker not supported on this device.") }
+                    }) { Text("Set live", color = WidgetzColors.Aqua) }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Auto-change wallpaper", style = MaterialTheme.typography.bodyMedium, color = tokens.onBackdrop)
+                        Text("Rotates by time of day (every ${p2.autoWallpaperIntervalHours}h)", style = MaterialTheme.typography.labelMedium, color = tokens.onBackdropMuted)
+                    }
+                    androidx.compose.material3.Switch(
+                        checked = p2.autoWallpaperEnabled,
+                        onCheckedChange = { enabled ->
+                            scope.launch { phase2Store.setAutoWallpaper(enabled, p2.autoWallpaperIntervalHours) }
+                            AutoWallpaperWorker.updateSchedule(context, enabled, p2.autoWallpaperIntervalHours)
+                            onShowMessage(if (enabled) "Auto-changing wallpaper enabled." else "Auto-changing wallpaper paused.")
+                        },
+                    )
+                }
+            }
+        }
 
         Row(
             modifier = Modifier

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accessibility_nav_bar_description">Optional visual navigation bar overlay drawn only at the bottom edge of the screen. Widgetz does NOT read, collect, store, or transmit any screen text, keystrokes, or personal data. Disable anytime in Studio → Nav Bar.</string>
+</resources>

@@ -174,6 +174,7 @@ private fun WidgetzMainShell(container: com.widgetz.core.data.AppContainer) {
                     WallpapersScreen(
                         repository = container.repository,
                         preferencesStore = container.preferencesStore,
+                        phase2Store = container.phase2PreferencesStore,
                         restoreManager = container.restoreManager,
                         onShowMessage = ::showMessage,
                     )
@@ -181,6 +182,8 @@ private fun WidgetzMainShell(container: com.widgetz.core.data.AppContainer) {
                 composable(Routes.STUDIO) {
                     StudioSettingsScreen(
                         preferencesStore = container.preferencesStore,
+                        phase2Store = container.phase2PreferencesStore,
+                        database = container.database,
                         restoreManager = container.restoreManager,
                         onShowMessage = ::showMessage,
                     )

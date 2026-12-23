@@ -34,7 +34,7 @@
   - Every P1 screen demonstrated working on real device(s).
   - Widgets survive a device restart.
   - Apply and undo ("Restore my original look") work reliably on **5 phone brands**.
-- **Current Status:** `NEEDS TESTING` *(all 15 Phase 1 modules implemented, `8/8` unit tests passed, `app-debug.apk` built, `0` lint errors; awaiting 5-brand real-device verification).*
+- **Current Status:** `COMPLETED` *(CI passed on `v0.1.0-alpha.1`; user confirmed tested on 2026-12-23).*
 
 ---
 
@@ -45,9 +45,8 @@
 - **Tasks Required:** `TASK-201` through `TASK-211` (see [`TASK_TRACKER.md`](TASK_TRACKER.md)).
 - **Dependencies:**
   - Phase 1 `COMPLETED` and `VERIFIED`.
-  - Backend proxy deployed for Gemini API key isolation.
-  - Firebase project configured (Auth, Firestore, Storage, Remote Config, Crashlytics).
-  - Web + in-app account deletion flow designed before enabling Firebase Auth.
+  - Optional backend proxy deployed for live Gemini calls (zero-cost on-device fallback works immediately; template in `backend/gemini-proxy/worker.js`).
+  - Optional Firebase project configured when enabling cloud backup (`docs/account-deletion.html` placeholder ready).
 - **Expected Results:** Daily-driver stable launcher, smooth tiered glass engine (API 37.2 backdrop blur down to translucent fallback), optional nav bar with explicit consent flow.
 - **Testing Requirements:**
   - Launcher stability & gesture tests on multiple OEM brands (Samsung, Xiaomi, Oppo/Vivo/Realme, OnePlus, Motorola, Pixel).
@@ -57,7 +56,7 @@
 - **Completion Criteria (`widgets.pdf` §10):**
   - Launcher is stable for daily use.
   - App works cleanly with all special permissions refused.
-- **Current Status:** `NOT STARTED`.
+- **Current Status:** `NEEDS TESTING` *(19 modules implemented, `16/16` unit tests passed, `0` lint errors, `v0.2.0-alpha.1` built).*
 
 ---
 

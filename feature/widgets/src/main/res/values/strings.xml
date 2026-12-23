@@ -6,4 +6,8 @@
     <string name="widget_battery_desc">Widgetz Battery &amp; Storage</string>
     <string name="widget_photos_desc">Widgetz Photos Frame</string>
     <string name="widget_notes_desc">Widgetz Notes, To-Do &amp; Countdown</string>
+    <string name="widget_quick_desc">Widgetz Quick Controls</string>
+    <string name="widget_music_desc">Widgetz Music Player</string>
+    <string name="widget_habits_desc">Widgetz Steps &amp; Habits</string>
+    <string name="widget_search_desc">Widgetz Search &amp; Contacts</string>
 </resources>

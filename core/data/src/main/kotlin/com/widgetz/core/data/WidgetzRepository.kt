@@ -99,6 +99,7 @@ class AppContainer(val appContext: Context) {
 
     val database: WidgetzDatabase by lazy { WidgetzDatabase.getInstance(appContext) }
     val preferencesStore: UserPreferencesStore by lazy { UserPreferencesStore(appContext) }
+    val phase2PreferencesStore: com.widgetz.core.datastore.Phase2PreferencesStore by lazy { com.widgetz.core.datastore.Phase2PreferencesStore(appContext) }
     val weatherDataSource: WeatherDataSource by lazy { OpenMeteoWeatherDataSource() }
     val restoreManager: RestoreManager by lazy { RestoreManager(appContext, database, preferencesStore) }
     val repository: WidgetzRepository by lazy { WidgetzRepository(appContext, database, weatherDataSource, json) }

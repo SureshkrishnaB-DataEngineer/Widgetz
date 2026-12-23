@@ -12,8 +12,8 @@ android {
         applicationId = "com.widgetz.app"
         minSdk = 29
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0-alpha.1"
+        versionCode = 2
+        versionName = "0.2.0-alpha.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -52,12 +52,16 @@ dependencies {
     implementation(project(":core:model"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:data"))
+    implementation(project(":core:glass"))
     implementation(project(":feature:onboarding"))
     implementation(project(":feature:home"))
     implementation(project(":feature:widgets"))
     implementation(project(":feature:icons"))
     implementation(project(":feature:wallpapers"))
     implementation(project(":feature:studio"))
+    implementation(project(":feature:launcher"))
+    implementation(project(":feature:navbar"))
+    implementation(project(":feature:ai"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

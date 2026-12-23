@@ -1,13 +1,13 @@
 # DATABASE_SCHEMA.md
 
-> **Status:** Room database `widgetz_db` **v1 implemented** in `:core:database` and DataStore `widgetz_prefs` in `:core:datastore`. Cloud Firestore remains planned for Phase 2/3.
+> **Status:** Room database `widgetz_db` **v2 implemented** (`MIGRATION_1_2` non-destructive) in `:core:database` and DataStore (`widgetz_prefs` + `widgetz_phase2_prefs`) in `:core:datastore`. Cloud Firestore remains planned for optional future cloud sync.
 > Never store passwords, API keys, access tokens, or personal Accessibility data in any table or collection.
 
 ---
 
-## 1. Local Relational Database (Room — Phase 1)
+## 1. Local Relational Database (Room — Phase 1 & 2)
 
-Database name: `widgetz_db` | Current version: `1` (9 entities + `BundledSeedCatalog`).
+Database name: `widgetz_db` | Current version: `2` (12 entities + `BundledSeedCatalog` + `MIGRATION_1_2`).
 
 ### Planned Tables
 

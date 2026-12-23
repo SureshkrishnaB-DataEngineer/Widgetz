@@ -1,0 +1,17 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-feature android:name="android.software.live_wallpaper" android:required="false" />
+    <application>
+        <service
+            android:name="com.widgetz.feature.wallpapers.WidgetzLiveWallpaperService"
+            android:exported="true"
+            android:label="Widgetz Aurora Parallax"
+            android:permission="android.permission.BIND_WALLPAPER">
+            <intent-filter>
+                <action android:name="android.service.wallpaper.WallpaperService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.wallpaper"
+                android:resource="@xml/widgetz_live_wallpaper" />
+        </service>
+    </application>
+</manifest>

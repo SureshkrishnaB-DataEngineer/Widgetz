@@ -95,6 +95,10 @@ object WidgetRefreshScheduler {
         runCatching { BatteryGlanceWidget().updateAll(context) }
         runCatching { PhotosGlanceWidget().updateAll(context) }
         runCatching { NotesGlanceWidget().updateAll(context) }
+        runCatching { QuickControlsGlanceWidget().updateAll(context) }
+        runCatching { MusicGlanceWidget().updateAll(context) }
+        runCatching { HabitsGlanceWidget().updateAll(context) }
+        runCatching { SearchContactsGlanceWidget().updateAll(context) }
     }
 }
 
