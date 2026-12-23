@@ -34,7 +34,7 @@
   - Every P1 screen demonstrated working on real device(s).
   - Widgets survive a device restart.
   - Apply and undo ("Restore my original look") work reliably on **5 phone brands**.
-- **Current Status:** `NOT STARTED`.
+- **Current Status:** `NEEDS TESTING` *(all 15 Phase 1 modules implemented, `8/8` unit tests passed, `app-debug.apk` built, `0` lint errors; awaiting 5-brand real-device verification).*
 
 ---
 

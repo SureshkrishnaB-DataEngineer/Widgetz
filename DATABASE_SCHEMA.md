@@ -1,13 +1,13 @@
 # DATABASE_SCHEMA.md
 
-> **Status:** Planned logical schema — **no database code or migrations exist yet.**
+> **Status:** Room database `widgetz_db` **v1 implemented** in `:core:database` and DataStore `widgetz_prefs` in `:core:datastore`. Cloud Firestore remains planned for Phase 2/3.
 > Never store passwords, API keys, access tokens, or personal Accessibility data in any table or collection.
 
 ---
 
 ## 1. Local Relational Database (Room — Phase 1)
 
-Database name (proposed): `widgetz_db` | Current version: `0` (not created yet).
+Database name: `widgetz_db` | Current version: `1` (9 entities + `BundledSeedCatalog`).
 
 ### Planned Tables
 

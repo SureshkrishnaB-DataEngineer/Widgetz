@@ -1,6 +1,6 @@
 # TECHNICAL_ARCHITECTURE.md
 
-> **Status:** Planned target architecture based on [`widgets.pdf`](widgets.pdf) §8. No Kotlin/Gradle source code exists yet. Update this document whenever modules, libraries, or data flows are finalized or changed.
+> **Status:** Phase 1 modular MVVM architecture **implemented and compiling cleanly** (15 modules). Phase 2/3 modules (`:core:glass`, `:feature:launcher`, `:feature:navbar`, `:feature:ai`, `:feature:community`) are not yet created.
 
 ---
 

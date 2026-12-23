@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_clock_desc">Widgetz Clock &amp; World Clock</string>
+    <string name="widget_calendar_desc">Widgetz Date &amp; Calendar</string>
+    <string name="widget_weather_desc">Widgetz Weather Forecast</string>
+    <string name="widget_battery_desc">Widgetz Battery &amp; Storage</string>
+    <string name="widget_photos_desc">Widgetz Photos Frame</string>
+    <string name="widget_notes_desc">Widgetz Notes, To-Do &amp; Countdown</string>
+</resources>

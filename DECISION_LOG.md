@@ -4,30 +4,72 @@
 
 ---
 
-## Accepted Decisions (from `widgets.pdf` v1.0)
+## Accepted Decisions
 
 ### `DEC-001` — Build Native Android (Kotlin + Jetpack Compose) with Optional Built-in Launcher
 - **Date:** 2026-12-23 (sourced from `widgets.pdf` Dec 2026)
 - **Status:** `ACCEPTED`
 - **Problem:** Deliver full-phone personalization (themes, widgets, icons, wallpapers, glass effects, optional nav bar, launcher) within non-rooted Android constraints.
-- **Alternatives:**
-  1. Cross-platform (Flutter/React Native) — weaker ergonomics for Jetpack Glance widgets, `AppWidgetHost` launchers, AGSL shaders, and `AccessibilityService`.
-  2. Widgets/wallpapers-only native app — cannot apply full icon packs cleanly (shortcuts only).
-  3. Native Kotlin + Jetpack Compose + MVVM + Glance + optional built-in launcher (Phase 2).
-- **Selected Approach:** Option 3 (`minSdk = 29`, `targetSdk >= 36`, test on API 37).
+- **Alternatives:** Cross-platform (weaker Glance/launcher/AGSL support), widgets-only app (no full icon pack support), native Kotlin + Compose + MVVM + optional Phase 2 launcher.
+- **Selected Approach:** Native Kotlin + Jetpack Compose + MVVM + Glance (`minSdk = 29`, `targetSdk = 36`, test on API 37).
 - **Reason:** Best platform fidelity, widget/launcher integration, performance (60 fps / < 2 s cold start), and Play Store compliance.
 - **Consequences:** Higher engineering effort in Phase 2 for the launcher, mitigated by strictly phasing it after Phase 1 MVP is verified.
+
+### `DEC-002` — Official App Display Name & `applicationId`
+- **Date:** 2026-12-23
+- **Status:** `ACCEPTED` *(user delegated: "Your choice, zero cost")*
+- **Problem:** `widgets.pdf` did not specify a final app display name or reverse-DNS `applicationId`.
+- **Alternatives:** Custom brand name vs. matching repository name `Widgetz`.
+- **Selected Approach:** Display name `Widgetz`, `applicationId = "com.widgetz.app"`.
+- **Reason:** Matches repository name, zero trademark/domain cost, clear and concise.
+- **Consequences:** Verify uniqueness on Google Play Console before first store upload.
+
+### `DEC-003` — Zero-Cost Weather API Provider (Open-Meteo)
+- **Date:** 2026-12-23
+- **Status:** `ACCEPTED` *(user delegated: "Your choice, zero cost")*
+- **Problem:** `FR-104` requires current, hourly, and weekly weather data without embedding paid API keys in the APK.
+- **Alternatives:** Paid key-based APIs (OpenWeatherMap/WeatherAPI requiring backend proxy & billing), Open-Meteo (free, no API key), static mock only.
+- **Selected Approach:** **Open-Meteo** (`api.open-meteo.com/v1/forecast` and `geocoding-api.open-meteo.com/v1/search`) behind an abstract `WeatherDataSource` interface, with Room `weather_cache` offline fallback.
+- **Reason:** Completely zero cost, no API key required for non-commercial use, no secrets inside APK, works offline from cache.
+- **Consequences:** Before commercial/monetized Play Store launch, verify Open-Meteo commercial terms or swap `WeatherDataSource` to a server-proxied commercial plan.
+
+### `DEC-004` — Zero-Cost Bundled Original Artwork & Content
+- **Date:** 2026-12-23
+- **Status:** `ACCEPTED` *(user delegated: "Your choice, zero cost")*
+- **Problem:** Themes, wallpapers, 6 icon packs, and quotes need original artwork without Apple assets/names or paid stock/CDN fees.
+- **Alternatives:** Paid stock/CDN assets vs. locally generated procedural artwork, vector drawables, and curated original quote lists.
+- **Selected Approach:** Procedural high-res wallpaper rendering (saved/applied via `WallpaperManager`), programmatic/vector original icon pack styles (Glass, Neon, Flat, Clay, Pastel, Monochrome), and bundled original quote sets.
+- **Reason:** Zero cost, 100% original, ultra-small APK size, and 100% offline-ready.
+- **Consequences:** Creators/designers can later replace or add curated bitmap packs without changing UI or schema.
+
+### `DEC-005` — Defer Firebase to Phase 2 (100% Offline-First Phase 1)
+- **Date:** 2026-12-23
+- **Status:** `ACCEPTED` *(user delegated: "Your choice, zero cost")*
+- **Problem:** Keep Phase 1 zero cost, fast to build, and free of sign-in/cloud dependencies.
+- **Alternatives:** Configure Firebase in Phase 1 vs. defer all Firebase services until Phase 2.
+- **Selected Approach:** Defer Firebase (Auth, Firestore, Storage, Remote Config, Crashlytics) to Phase 2. Use Room + DataStore + Open-Meteo only in Phase 1.
+- **Reason:** Zero cloud setup cost, aligns with offline-first & no-sign-in requirements.
+- **Consequences:** Cloud backup, sharing, and remote config begin in Phase 2 (`TASK-210`).
+
+### `DEC-006` — Phase 1 Toolchain, Supporting Libraries & Language Scope
+- **Date:** 2026-12-23
+- **Status:** `ACCEPTED` *(user delegated: "Your choice, zero cost")*
+- **Problem:** Select zero-cost, Apache/MIT-licensed libraries and localization baseline for Phase 1.
+- **Selected Approach:**
+  - Toolchain: Gradle `8.11.1`, AGP `8.9.1`, Kotlin `2.1.0`, KSP `2.1.0-1.0.29`, JDK `21`, `compileSdk = 36`, `targetSdk = 36`, `minSdk = 29`.
+  - UI & Widgets: Compose BOM `2025.02.00`, Material 3, Navigation Compose `2.8.8`, Glance `1.1.1`, `WorkManager` `2.10.0`.
+  - Persistence & Data: Room `2.7.0`, DataStore `1.1.2`, OkHttp `4.12.0`, Kotlinx Serialization `1.7.3`, Coil `2.7.0`.
+  - DI: Clean manual `AppContainer` graph (zero extra annotation processor overhead, blazing fast builds, easy to migrate to Hilt later if needed).
+  - Localization: English (`en`) baseline with **all user-facing strings externalized in `strings.xml`**.
+- **Reason:** Rock-solid compatibility with JDK 21 and API 36, open-source/zero-cost, minimal build complexity.
+- **Consequences:** Backend proxy runtime for Phase 2 Gemini/Play Billing remains open until Phase 2 starts.
 
 ### `DEC-007` — Keep Accessibility-Based Nav Bar & Overlays Strictly Optional (Phase 2/3)
 - **Date:** 2026-12-23 (sourced from `widgets.pdf` Dec 2026)
 - **Status:** `ACCEPTED`
 - **Problem:** Custom navigation bar styling requires `AccessibilityService`, which carries Play Console review risk and is blocked under Android 17 Advanced Protection for non-accessibility tools.
-- **Alternatives:**
-  1. Make custom nav bar a core/required feature — risks Play Store rejection or broken app experience.
-  2. Omit completely — loses a requested power-user feature.
-  3. Keep optional, off by default, behind prominent disclosure & explicit consent in Phase 2/3.
-- **Selected Approach:** Option 3. Zero personal data collected; rest of app works 100% if denied or blocked.
-- **Consequences:** Play Console Accessibility declaration must be prepared before releasing Phase 2.
+- **Selected Approach:** Strictly optional, off by default, behind prominent disclosure & explicit consent in Phase 2/3. Zero personal data collected; rest of app works 100% if denied or blocked.
+- **Consequences:** Play Console Accessibility declaration required before releasing Phase 2.
 
 ### `DEC-008` — GitHub-Centric Continuous Documentation Workflow
 - **Date:** 2026-12-23
@@ -35,45 +77,3 @@
 - **Problem:** Project must remain fully understandable and resumable across AI models, accounts, environments, and session interruptions.
 - **Selected Approach:** Maintain 16 cross-linked Markdown docs in `main`, led by `AGENTS.md` and `SESSION_HANDOFF.md`, updated on every milestone.
 - **Consequences:** Small documentation overhead per task; eliminates reliance on ephemeral chat memory.
-
----
-
-## Pending Decisions (Must Resolve Before Relevant Phase)
-
-### `DEC-002` — Official App Display Name & `applicationId`
-- **Date:** 2026-12-23
-- **Status:** `PENDING` (needed before `TASK-101`)
-- **Problem:** Repository is named `Widgetz`, but `widgets.pdf` does not define a final brand name or reverse-DNS `applicationId`.
-- **Alternatives:** `Widgetz` (`com.widgetz.app` / personal domain) vs. another custom name.
-- **Consequences:** Changing `applicationId` after Play Store publication is not possible; decide before scaffolding.
-
-### `DEC-003` — Weather API Provider & Key Handling (P1)
-- **Date:** 2026-12-23
-- **Status:** `PENDING` (needed before `TASK-111`)
-- **Problem:** `FR-104` requires current/hourly/weekly weather data.
-- **Alternatives:**
-  1. Open-Meteo (free/no key for non-commercial use; check licensing for commercial app).
-  2. OpenWeatherMap / WeatherAPI via server-side proxy (protects API key; adds hosting cost).
-  3. Mock/static weather provider during early UI development, swappable via interface.
-- **Consequences:** Impacts Phase 1 backend requirements and commercial licensing.
-
-### `DEC-004` — Phase 1 Content & Artwork Strategy
-- **Date:** 2026-12-23
-- **Status:** `PENDING` (needed before `TASK-108`, `TASK-112`, `TASK-114`)
-- **Problem:** `widgets.pdf` requires original artwork (no Apple assets/names) for themes, wallpapers, 6 icon packs, and quotes.
-- **Alternatives:** Bundle lightweight vector/generated originals locally in Phase 1 (supports offline-first) vs. fetch from Firebase Storage.
-- **Consequences:** Local bundling keeps APK offline-ready and avoids backend setup in Phase 1, though APK size must be monitored.
-
-### `DEC-005` — Phase 1 Firebase Scope
-- **Date:** 2026-12-23
-- **Status:** `PENDING` (needed before `TASK-101`)
-- **Problem:** `widgets.pdf` lists Firebase (optional Auth, Firestore, Storage, Remote Config, Crashlytics) in §8, while Phase 1 requires core features to work offline with no sign-in.
-- **Alternatives:** Defer all Firebase to Phase 2 (strictly offline Phase 1) vs. integrate Crashlytics/Remote Config in Phase 1.
-- **Consequences:** Deferring keeps Phase 1 faster to build and test without cloud project setup.
-
-### `DEC-006` — Supporting Libraries & Backend Runtime
-- **Date:** 2026-12-23
-- **Status:** `PENDING` (needed before `TASK-101` / Phase 2)
-- **Problem:** `widgets.pdf` leaves DI framework, image loader, HTTP client, and server-side proxy runtime unspecified.
-- **Proposed Candidates:** Hilt (DI), Coil (Compose images), Ktor Client or Retrofit+OkHttp (HTTP), Kotlinx Serialization (JSON), Firebase Cloud Functions (P2/P3 backend proxy).
-- **Consequences:** Document final selections here and in `TECHNICAL_ARCHITECTURE.md` once confirmed.

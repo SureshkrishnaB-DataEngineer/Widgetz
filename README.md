@@ -2,8 +2,8 @@
 
 A native Android personalization app that lets users restyle their phone in a few taps — themes, widgets, icons, wallpapers, navigation bar, custom home screen launcher, and liquid-glass visual effects — while remaining simple for first-time users and deep for power users.
 
-> **Project Status:** **Phase 0 — Documentation & Audit Complete** (Pre-implementation).
-> No Android source code has been written yet. The full product specification lives in [`widgets.pdf`](widgets.pdf) (Version 1.0, December 2026).
+> **Project Status:** **Phase 1 — Implemented, Compiled & Unit-Tested (`NEEDS TESTING` on real devices).**
+> All 15 Phase 1 modules compile cleanly (`app-debug.apk`), `8/8` JVM unit tests pass, and Android Lint reports `0` errors. Real-device testing across 5 OEM brands is pending. Original specification: [`widgets.pdf`](widgets.pdf) (Version 1.0, December 2026).
 
 ---
 
@@ -51,24 +51,20 @@ See [`REQUIREMENTS.md`](REQUIREMENTS.md) for the complete list and priorities.
 
 ## Installation & Environment Setup
 
-> **Not yet runnable.** The Android Gradle project will be scaffolded in `TASK-101`.
-
-Required local tools for planned Phase 1 development:
-- JDK 21 (OpenJDK 21 verified in cloud environment)
-- Android SDK with platform `android-36` (plus `android-37` when testing API 37) and build-tools `35.0.0+`
+Required local tools for Phase 1 development:
+- JDK 21 (OpenJDK 21 verified)
+- Android SDK with platform `android-36` (`compileSdk = 36`, `targetSdk = 36`, `minSdk = 29`) and build-tools `35.0.0+`
 - Android Studio (latest stable) recommended for Compose previews, Layout Inspector, and device deployment
 
 ## Running & Testing
 
-*(To be updated once `TASK-101` adds the Gradle wrapper and `app` module.)*
-
-Planned commands:
-- Build debug APK: `./gradlew assembleDebug`
+Verified commands using the bundled Gradle `8.11.1` wrapper:
+- Build debug APK: `./gradlew :app:assembleDebug` *(outputs `app/build/outputs/apk/debug/app-debug.apk`)*
 - Run unit tests: `./gradlew testDebugUnitTest`
-- Run lint checks: `./gradlew lintDebug`
-- Run instrumented UI tests: `./gradlew connectedDebugAndroidTest`
+- Run lint checks: `./gradlew :app:lintDebug`
+- Run instrumented UI tests (device/emulator required): `./gradlew connectedDebugAndroidTest`
 
-See [`TESTING_DOCUMENTATION.md`](TESTING_DOCUMENTATION.md) for quality targets and multi-brand testing requirements.
+See [`TESTING_DOCUMENTATION.md`](TESTING_DOCUMENTATION.md) for quality targets, latest results, and multi-brand testing requirements.
 
 ## Deployment
 

@@ -1,0 +1,75 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <receiver
+            android:name="com.widgetz.feature.widgets.glance.ClockWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_clock_desc">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_clock_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.widgetz.feature.widgets.glance.CalendarWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_calendar_desc">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_calendar_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.widgetz.feature.widgets.glance.WeatherWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_weather_desc">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_weather_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.widgetz.feature.widgets.glance.BatteryWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_battery_desc">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_battery_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.widgetz.feature.widgets.glance.PhotosWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_photos_desc">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_photos_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.widgetz.feature.widgets.glance.NotesWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_notes_desc">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_notes_info" />
+        </receiver>
+    </application>
+</manifest>

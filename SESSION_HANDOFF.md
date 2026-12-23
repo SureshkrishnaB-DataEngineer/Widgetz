@@ -7,89 +7,69 @@
 
 - **Last updated:** 2026-12-23
 - **Active branch:** `main`
-- **Current development phase:** Phase 0 — Repository Audit & Documentation Setup
-- **Exact task completed last:** `TASK-003` (Establish permanent GitHub documentation structure)
-- **Next recommended task:** `TASK-004` / Resolve open product decisions (`DEC-002` app name & package ID, `DEC-003` weather provider, `DEC-004` minimum API/Compose toolchain versions) before scaffolding the Phase 1 Android project (`TASK-101`).
-- **Overall app code status:** `NOT STARTED` (only specification PDF `widgets.pdf` and documentation files exist).
+- **Current development phase:** Phase 1 — Core MVP (`NEEDS TESTING` on real devices)
+- **Exact task completed last:** `TASK-100`–`TASK-115` implemented & compiled; `TASK-116` automated checks passed (`8/8` unit tests, debug APK built, `0` lint errors).
+- **Next recommended task:** Real-device QA (`TASK-116`: verify `TC-001`–`TC-010` on physical devices across 5 OEM brands, add Compose UI / Room tests, and inspect GitHub Actions CI run).
+- **Overall app code status:** **15-module Android app compiles cleanly (`app/build/outputs/apk/debug/app-debug.apk`).**
 
 ---
 
 ## 1. Completed in Current Session (2026-12-23)
 
-1. Audited the entire `SureshkrishnaB-DataEngineer/Widgetz` repository (`main`, single prior commit `522f5ab`).
-2. Read all 8 pages of [`widgets.pdf`](widgets.pdf) (text, OCR, screenshots, and embedded reference URLs).
-3. Checked GitHub repository metadata (0 issues, 0 PRs, public visibility) and local VM Android toolchain (JDK 21, Gradle 8.8, Android SDK platforms 34/35/36, build-tools 33.0.2/34.0.0/35.0.0).
-4. Created the full permanent documentation system (16 Markdown files including `PROJECT_AUDIT.md`).
-5. Committed and pushed Phase 0 documentation to `origin/main` *(exact commit hash recorded in git log; see note below)*.
+1. **Phase 0 (`067bf35`):** Audited repository, read all 8 pages of [`widgets.pdf`](widgets.pdf), created 16 permanent documentation files, pushed to `origin/main`.
+2. **Zero-Cost Decisions (`DEC-002`–`DEC-006`):** User delegated ("Your choice, do your best but with zero cost"). Locked `Widgetz` / `com.widgetz.app`, Open-Meteo (free, no key), original procedural/vector offline artwork, Firebase deferred to Phase 2, manual `AppContainer` DI, Gradle `8.11.1`, AGP `8.9.1`, Kotlin `2.1.0`, `minSdk = 29`, `targetSdk = 36`.
+3. **Full Phase 1 Implementation (`15` Gradle modules):**
+   - Core: `:core:model`, `:core:designsystem`, `:core:database` (Room v1, 9 entities, seed catalog), `:core:datastore`, `:core:network` (Open-Meteo), `:core:permissions`, `:core:restore` (snapshots + procedural wallpaper renderer), `:core:data`.
+   - Features: `:feature:onboarding`, `:feature:home`, `:feature:widgets` (Widget Studio + 6 Glance widgets + native `TextClock` + `WorkManager`), `:feature:icons` (6 packs + Custom Icon Maker + shortcut disclosure), `:feature:wallpapers` (static walls + one-tap theme checklist), `:feature:studio` (Restore, appearance modes, Reduce transparency, Permission Manager, Help).
+   - App shell: `:app` (floating 5-tab glass bar, original vector launcher icon, Play Store safe `<queries>`, no `AccessibilityService`).
+   - CI: `.github/workflows/android-ci.yml`.
+4. **Verification Passed:** `./gradlew testDebugUnitTest :app:assembleDebug :app:lintDebug` exited `0` (`8/8` unit tests passed, `0` lint errors, 54 version-bump warnings, `app-debug.apk` built).
+5. **Documentation Updated:** `DECISION_LOG.md`, `DEVELOPMENT_STATUS.md`, `TASK_TRACKER.md`, `REQUIREMENTS.md`, `DEVELOPMENT_PLAN.md`, `TECHNICAL_ARCHITECTURE.md`, `DATABASE_SCHEMA.md`, `API_DOCUMENTATION.md`, `TESTING_DOCUMENTATION.md`, `README.md`, `CHANGELOG.md`, `SESSION_HANDOFF.md`.
 
-## 2. Files Created
+## 2. Files Created / Modified
 
-- `AGENTS.md`
-- `README.md`
-- `PROJECT_AUDIT.md`
-- `PROJECT_CONTEXT.md`
-- `REQUIREMENTS.md`
-- `DEVELOPMENT_STATUS.md`
-- `DEVELOPMENT_PLAN.md`
-- `TECHNICAL_ARCHITECTURE.md`
-- `DATABASE_SCHEMA.md`
-- `API_DOCUMENTATION.md`
-- `CHANGELOG.md`
-- `TASK_TRACKER.md`
-- `DECISION_LOG.md`
-- `TESTING_DOCUMENTATION.md`
-- `DEPLOYMENT_GUIDE.md`
-- `SESSION_HANDOFF.md`
+- Created `.gitignore`, `gradle.properties`, `settings.gradle.kts`, `build.gradle.kts`, `gradle/libs.versions.toml`, `gradlew`, `gradlew.bat`, `gradle/wrapper/*`, `.github/workflows/android-ci.yml`.
+- Created 15 Gradle modules (`app/`, `core/*`, `feature/*`) with Kotlin/Compose sources, XML layouts/widget metadata, launcher icon, manifest, ProGuard rules, and 3 unit test suites.
+- Updated 12 Markdown docs above (`widgets.pdf` remains unmodified).
 
-## 3. Files Modified
+## 3. Bugs Fixed During Build
 
-- None. Existing file `widgets.pdf` was preserved unmodified.
+1. Exposed `room-runtime`/`room-ktx` (`:core:database`) and `okhttp` (`:core:network`) as `api` dependencies.
+2. Added explicit `Unit` return in `RestoreManager.applyBitmapWallpaper`.
+3. Added `kotlinx-serialization-json` dependency to `:feature:widgets`.
+4. Replaced deprecated `Icons.Rounded.StickyNote2` with `Icons.AutoMirrored.Rounded.StickyNote2` in `IconStudioScreen.kt`.
 
-## 4. Features Implemented
+## 4. Tests Executed and Results
 
-- None (documentation-first audit & setup phase per user instruction).
+- `./gradlew testDebugUnitTest :app:assembleDebug :app:lintDebug` → **EXIT 0 (`BUILD SUCCESSFUL`)**
+  - Unit tests: `8` passed, `0` failed (`CoreModelsTest`: 4, `WmoCodeMappingTest`: 1, `WidgetzDataHelpersTest`: 3).
+  - Lint: `0` errors, `54` dependency-update warnings.
+  - Artifact: `app/build/outputs/apk/debug/app-debug.apk` (63 MB debug, unminified; gitignored).
 
-## 5. Bugs Fixed
+## 5. Remaining Work
 
-- None (no source code exists yet).
+- **Immediate (Phase 1 exit gate — `TASK-116`):**
+  1. Check GitHub Actions CI run result (`TASK-102`).
+  2. Install and test `app-debug.apk` on real devices across **5 OEM brands** (execute `TC-001`–`TC-010`: widgets surviving reboot, shortcut pinning badges, wallpaper/restore, offline weather, TalkBack/large text/Reduce transparency).
+  3. Add Compose UI tests (`src/androidTest`), Room DAO tests, and polish any OEM-specific widget layout sizing discovered on real hardware.
+- **Deferred (Phase 2 & 3):** Do **not** begin Phase 2 (Launcher, Glass Engine, Music/Quick/Steps/Contacts widgets, Nav Bar Studio, Gemini AI, Cloud Backup) until Phase 1 passes real-device verification.
 
-## 6. Tests Executed and Results
+## 6. Known Problems & Risks
 
-- No application tests exist yet (`NOT APPLICABLE` — pre-code phase).
-- Manual verification performed: cross-checked all 16 documentation files against `widgets.pdf` (8 pages) and verified internal Markdown links, `git status`, and absence of secrets.
+- **No physical devices in Cloud VM:** Real-device testing must be run externally.
+- **Open-Meteo commercial terms (`DEC-003`):** Free for non-commercial use; verify licensing before monetized Play Store launch.
+- **Android 13+ wallpaper read restriction:** `RestoreManager` handles `SecurityException` gracefully if OS blocks reading current system wallpaper during snapshot capture.
+- **63 MB debug APK:** Unminified debug build includes Compose tooling + Material Icons Extended; release build enables R8 + resource shrinking (`isMinifyEnabled = true`, `isShrinkResources = true`).
 
-## 7. Current Development Phase
+## 7. Next Recommended Action
 
-- **Phase 0:** Repository Audit & Documentation Setup — `COMPLETED` (pending final push confirmation in session log).
-- **Phase 1:** Core MVP (Onboarding, Themes, Core Widgets, Icon Shortcuts, Wallpapers, Restore) — `NOT STARTED`.
+1. Review GitHub Actions CI result on `main` after push.
+2. Run `app-debug.apk` on real Android device(s), log results in [`TESTING_DOCUMENTATION.md`](TESTING_DOCUMENTATION.md), and fix any layout/OEM widget issues discovered.
+3. Expand automated coverage (Compose UI + Room + WorkManager tests).
 
-## 8. Exact Task Being Worked On
+## 8. Important Instructions for the Next AI Agent
 
-- Completing Phase 0 documentation commit & push (`TASK-003`). No code task is currently in progress.
-
-## 9. Remaining Work
-
-- **Before Phase 1 coding starts:** Confirm open decisions listed in [`PROJECT_AUDIT.md`](PROJECT_AUDIT.md#9-open-questions--ambiguities-to-resolve) and [`DECISION_LOG.md`](DECISION_LOG.md) (app display name, `applicationId`/package name, weather API provider, backend hosting for Gemini/Play Billing/weather proxy, GitHub Actions CI setup, `.gitignore` rules).
-- **Phase 1 (`TASK-101` to `TASK-116`):** Android project scaffold, design system, Room/DataStore layer, Onboarding, Home/Discover, 6 P1 widgets + Widget Studio, P1 icon packs + custom icon maker + shortcut apply, P1 wallpapers + one-tap theme apply checklist, Restore Original Look, Permission Manager, Settings/Help/Feedback, and multi-brand device testing.
-- **Phase 2 & Phase 3:** Deferred until Phase 1 passes real-device verification.
-
-## 10. Known Problems & Risks
-
-1. **No Android project scaffold yet:** Zero Kotlin/Gradle files, no `.gitignore`, no CI workflow.
-2. **Environment gap for API 37 & device tests:** Local VM has SDK platforms 34/35/36 and build-tools up to 35.0.0; API 37 platform, build-tools 36.x, and real devices across 5 OEM brands (Samsung, Xiaomi, Oppo/Vivo/Realme, OnePlus, Motorola/Pixel) are not available in this VM.
-3. **Play Store Accessibility policy risk:** Custom nav bar/overlays require Play Console declaration, in-app disclosure, and consent; blocked under Android 17 Advanced Protection. Mitigated by keeping these optional in Phase 2/3.
-4. **Unspecified details in `widgets.pdf`:** App name/package ID, weather API provider, quote data source, monetization pricing, backend server choice (for Gemini/Billing/weather keys), and visual asset pipeline are not defined in the PDF.
-5. **PDF links external:** Embedded URLs were extracted from `widgets.pdf` but not re-fetched during this audit.
-
-## 11. Next Recommended Action
-
-1. Ask the user to confirm the open Phase 1 setup decisions in [`PROJECT_AUDIT.md`](PROJECT_AUDIT.md#9-open-questions--ambiguities-to-resolve) (especially app name, `applicationId`, and weather API strategy).
-2. Execute `TASK-101`: add Android `.gitignore`, scaffold Gradle multi-module Kotlin/Jetpack Compose project (`minSdk = 29`, `targetSdk = 36`), and verify `./gradlew assembleDebug` and unit test task pass.
-3. Proceed strictly through Phase 1 tasks in [`TASK_TRACKER.md`](TASK_TRACKER.md), updating `SESSION_HANDOFF.md` after every milestone.
-
-## 12. Important Instructions for the Next AI Agent
-
-- Do **not** overwrite or delete `widgets.pdf`.
-- Do **not** start Phase 2 (Launcher, Accessibility Nav Bar, AI Gemini, Music widget, Cloud Backup) or Phase 3 before Phase 1 is verified.
-- Check `git log -n 5 --oneline` first to see the exact commit hash of the Phase 0 docs commit (since a file cannot contain the hash of the commit that introduces itself).
-- Keep `SESSION_HANDOFF.md` updated after every milestone and always verify build/test commands before updating statuses to `COMPLETED` or `VERIFIED`.
+- Keep [`widgets.pdf`](widgets.pdf) unmodified.
+- Do **not** start Phase 2/3 until Phase 1 is verified on real devices.
+- Never mark untested device scenarios as `VERIFIED` or `COMPLETED`.
+- Check `git log -n 5 --oneline` at startup for the exact Phase 1 commit hash.

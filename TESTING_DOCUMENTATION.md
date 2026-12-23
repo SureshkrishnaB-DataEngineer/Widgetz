@@ -1,7 +1,7 @@
 # TESTING_DOCUMENTATION.md
 
 > Test strategy, quality targets, test case matrix, and execution log.
-> **Current status:** `NOT STARTED` — no application code or automated tests exist yet.
+> **Current status:** `PARTIALLY COMPLETED` — JVM unit tests (`8/8`), debug APK compilation, and Android Lint (`0` errors) passed; real-device/UI verification pending across 5 phone brands.
 
 ---
 
@@ -16,34 +16,41 @@
 
 ## 2. Testing Strategy
 
-1. **Unit tests (`src/test`):** ViewModels, state reducers (undo/redo), Room migrations/DAOs (Robolectric/in-memory), countdown/date math, weather caching, restore snapshot logic, icon pack parsing.
+1. **Unit tests (`src/test`):** Domain models, formatting/countdown math, undo/redo stack, weather code mapping (expand with ViewModel, Room/Robolectric, and Restore snapshot tests).
 2. **UI tests (`src/androidTest` / Compose Test):** Onboarding flow (no launch permissions, Skip visible), Discover search/filter/long-press save, Widget Studio sliders/tabs, Icon Studio disclosure banner, Permission Manager states, loading/empty/error/offline states.
 3. **Integration tests:** `WorkManager` periodic refresh (`TestListenableWorkerBuilder`), Glance widget pin/update flow, `WallpaperManager` invocation wrappers, backend proxy contract tests (P2/P3).
 4. **Manual real-device testing:** Required for widget survival across reboot, OEM battery throttling, third-party launcher shortcut badges, launcher gesture smoothness (P2), Accessibility auto-hide (P2), and Android 17 Advanced Protection behaviour (P2).
 5. **Security & compliance tests:** APK secret scan (ensure zero API keys embedded), Play Billing sandbox verification (P3), Accessibility data audit, account deletion E2E (P2).
 
-## 3. Planned Phase 1 Test Cases
+## 3. Phase 1 Test Cases
 
 | Test ID | Area | Scenario | Expected Result | Status |
 |---|---|---|---|---|
-| `TC-001` | Onboarding | Launch fresh install | No permission dialogs appear; Skip is always visible; max 3 steps | `NOT STARTED` |
-| `TC-002` | Discover | Search, filter chip, long-press save | Grid updates accurately; saved item persists across process death | `NOT STARTED` |
-| `TC-003` | Widgets | Customize & pin all 6 P1 widgets, then reboot device | All widgets retain style/data and resume updates after restart | `NOT STARTED` |
-| `TC-004` | Weather | Deny location permission; type city manually | Weather fetches & caches via typed city; works offline from cache | `NOT STARTED` |
-| `TC-005` | Calendar | Deny `READ_CALENDAR` | Shows date-only mode with no crash and clear rationale on retry | `NOT STARTED` |
-| `TC-006` | Photos | Pick photo, then delete original | Widget handles missing URI gracefully without crashing | `NOT STARTED` |
-| `TC-007` | Icons | Apply shortcut icon on 5 OEM brands | Pre-apply disclosure shown; shortcut works cleanly | `NOT STARTED` |
-| `TC-008` | Restore | Apply theme then tap "Restore my original look" | App state & accessible wallpaper revert; OS-protected items explained | `NOT STARTED` |
-| `TC-009` | Accessibility | Enable TalkBack, max font size, reduced motion, Reduce transparency | UI remains readable (≥ 4.5:1), usable, solid panels replace blur | `NOT STARTED` |
-| `TC-010` | Offline | Disable network across all P1 screens | Bundled assets & editing work; network screens show clear offline state | `NOT STARTED` |
+| `TC-001` | Onboarding | Launch fresh install | No permission dialogs appear; Skip is always visible; max 3 steps | `NEEDS TESTING` |
+| `TC-002` | Discover | Search, filter chip, long-press save | Grid updates accurately; saved item persists across process death | `NEEDS TESTING` |
+| `TC-003` | Widgets | Customize & pin all 6 P1 widgets, then reboot device | All widgets retain style/data and resume updates after restart | `NEEDS TESTING` |
+| `TC-004` | Weather | Deny location permission; type city manually | Weather fetches & caches via typed city; works offline from cache | `NEEDS TESTING` |
+| `TC-005` | Calendar | Deny `READ_CALENDAR` | Shows date-only mode with no crash and clear rationale on retry | `NEEDS TESTING` |
+| `TC-006` | Photos | Pick photo, then delete original | Widget handles missing URI gracefully without crashing | `NEEDS TESTING` |
+| `TC-007` | Icons | Apply shortcut icon on 5 OEM brands | Pre-apply disclosure shown; shortcut works cleanly | `NEEDS TESTING` |
+| `TC-008` | Restore | Apply theme then tap "Restore my original look" | App state & accessible wallpaper revert; OS-protected items explained | `NEEDS TESTING` |
+| `TC-009` | Accessibility | Enable TalkBack, max font size, reduced motion, Reduce transparency | UI remains readable (≥ 4.5:1), usable, solid panels replace blur | `NEEDS TESTING` |
+| `TC-010` | Offline | Disable network across all P1 screens | Bundled assets & editing work; network screens show clear offline state | `NEEDS TESTING` |
 
 ## 4. Test Execution Log
 
 | Date | Phase / Task | Suite / Environment | Passed | Failed | Notes |
 |---|---|---|---|---|---|
-| 2026-12-23 | Phase 0 (`TASK-003`) | Documentation audit (manual) | N/A | N/A | No app code yet. Verified 16 docs against `widgets.pdf`, internal links, and zero secrets. |
+| 2026-12-23 | Phase 0 (`TASK-003`) | Documentation audit (manual) | N/A | N/A | Verified 16 docs against `widgets.pdf`, internal links, and zero secrets. |
+| 2026-12-23 | Phase 1 (`TASK-116`) | `./gradlew testDebugUnitTest :app:assembleDebug :app:lintDebug` (Cloud VM, JDK 21, API 36) | 8 | 0 | `CoreModelsTest` (4/4), `WmoCodeMappingTest` (1/1), `WidgetzDataHelpersTest` (3/3). Built `app/build/outputs/apk/debug/app-debug.apk` (63 MB debug, unminified). Lint: **0 errors**, 54 version-update warnings (`GradleDependency`: 48, `AndroidGradlePluginVersion`: 6). |
 
-## 5. Known Failures & Outstanding Testing Requirements
+## 5. Fixed Issues During Initial Build
+1. `:core:restore` could not access `androidx.room.RoomDatabase` supertype — changed `room-runtime`/`room-ktx` to `api(...)` in `core/database/build.gradle.kts`.
+2. `RestoreManager.applyBitmapWallpaper` inferred `Result<Int>` instead of `Result<Unit>` — added explicit `Unit` return.
+3. `:core:data` could not access `okhttp3.OkHttpClient` — changed `okhttp` to `api(...)` in `core/network/build.gradle.kts`.
+4. `:feature:widgets` missing `kotlinx-serialization-json` dependency — added in `feature/widgets/build.gradle.kts`.
+5. `IconStudioScreen.kt` deprecated `Icons.Rounded.StickyNote2` — migrated to `Icons.AutoMirrored.Rounded.StickyNote2`.
 
-- None failing (no code yet).
-- **Environment gap:** Cloud VM has no attached Android devices or emulators; real-device tests (`TC-003`, `TC-007`, `TC-008`, etc.) must be run externally across 5+ OEM brands before Phase 1 can be marked `COMPLETED`.
+## 6. Outstanding Testing Requirements
+- **Real-device testing:** Cloud VM has no attached Android devices or emulators; run `TC-001` through `TC-010` on physical devices across **5 phone brands** before closing Phase 1.
+- **Additional automated tests:** Add Compose UI tests (`src/androidTest`), Room DAO tests (Robolectric or instrumented), and `WorkManager` worker tests.

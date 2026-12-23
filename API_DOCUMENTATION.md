@@ -1,13 +1,14 @@
 # API_DOCUMENTATION.md
 
-> **Status:** Planned integration contracts — **no API clients or backend endpoints exist yet.**
+> **Status:** Phase 1 **Open-Meteo** weather client implemented in `:core:network` (no API key required for non-commercial use; `DEC-003`). Backend proxy endpoints for Phase 2/3 remain planned (`NOT STARTED`).
 > Never commit API keys, secrets, tokens, or private URLs in this file.
 
 ---
 
 ## 1. Phase 1 External Integrations
 
-### 1.1 Weather API (`FR-104`) — **Provider TBD (`DEC-003`)**
+### 1.1 Weather API (`FR-104`) — **Open-Meteo (`DEC-003`) — `NEEDS TESTING` on device**
+- **Endpoints:** `https://geocoding-api.open-meteo.com/v1/search` and `https://api.open-meteo.com/v1/forecast`
 - **Purpose:** Fetch current conditions, hourly forecast, and weekly forecast for the Weather widget.
 - **Inputs:** Approximate coordinates (`lat`, `lon` from `ACCESS_COARSE_LOCATION`) **OR** user-typed city name, plus units (`C`/`F`).
 - **Expected Normalized Output (internal DTO):**
