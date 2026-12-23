@@ -66,6 +66,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -77,10 +78,12 @@ import com.widgetz.core.data.AppContainer
 import com.widgetz.core.data.NotificationAccessBridge
 import com.widgetz.core.data.WidgetzMath
 import com.widgetz.core.datastore.Phase2Preferences
+import com.widgetz.core.datastore.Phase3Preferences
 import com.widgetz.core.designsystem.components.WidgetzBackdrop
 import com.widgetz.core.designsystem.theme.WidgetzColors
 import com.widgetz.core.designsystem.theme.WidgetzSpacing
 import com.widgetz.core.designsystem.theme.WidgetzTheme
+import com.widgetz.core.designsystem.theme.widgetzTokens
 import com.widgetz.core.glass.GlassEffectConfig
 import com.widgetz.core.glass.GlassPreset
 import com.widgetz.core.glass.LiquidGlassPanel
@@ -116,6 +119,7 @@ class WidgetzLauncherActivity : ComponentActivity() {
         setContent {
             val prefs by container.preferencesStore.preferencesFlow.collectAsStateWithLifecycle(initialValue = UserPreferences())
             val p2 by container.phase2PreferencesStore.flow.collectAsStateWithLifecycle(initialValue = Phase2Preferences())
+            val p3 by container.phase3PreferencesStore.flow.collectAsStateWithLifecycle(initialValue = Phase3Preferences())
             WidgetzTheme(
                 themeMode = prefs.themeMode,
                 useMaterialYou = prefs.useMaterialYou,
@@ -125,6 +129,7 @@ class WidgetzLauncherActivity : ComponentActivity() {
                     container = container,
                     prefs = prefs,
                     phase2Prefs = p2,
+                    phase3Prefs = p3,
                 )
             }
         }
@@ -137,8 +142,10 @@ fun WidgetzLauncherHomeScreen(
     container: AppContainer,
     prefs: UserPreferences,
     phase2Prefs: Phase2Preferences,
+    phase3Prefs: Phase3Preferences = Phase3Preferences(),
 ) {
     val context = LocalContext.current
+    val tokens = MaterialTheme.widgetzTokens
     val scope = rememberCoroutineScope()
     val dotCounts by NotificationAccessBridge.dotCounts.collectAsStateWithLifecycle()
     val nowPlaying by NotificationAccessBridge.nowPlaying.collectAsStateWithLifecycle()
@@ -149,7 +156,7 @@ fun WidgetzLauncherHomeScreen(
     var weather by remember { mutableStateOf<WeatherForecast?>(null) }
     var drawerOpen by remember { mutableStateOf(false) }
     var drawerQuery by remember { mutableStateOf("") }
-    var folderDialogApps by remember { mutableStateOf<List<DeviceAppInfo>?>(null) }
+    var folderDialog by remember { mutableStateOf<Pair<String, List<DeviceAppInfo>>?>(null) }
     var longPressedApp by remember { mutableStateOf<DeviceAppInfo?>(null) }
 
     val glassConfig = remember(phase2Prefs) {
@@ -173,6 +180,13 @@ fun WidgetzLauncherHomeScreen(
     val visibleApps = allApps.filterNot { it.packageName in phase2Prefs.launcherHiddenPackages }
     val dockApps = visibleApps.take(4)
     val folderGroup = visibleApps.drop(4).take(4)
+    val smartFolders = remember(visibleApps, phase3Prefs.launcherSmartFolders) {
+        if (phase3Prefs.launcherSmartFolders) {
+            SmartFolderCategorizer.categorize(visibleApps).filterValues { it.isNotEmpty() }
+        } else {
+            emptyMap()
+        }
+    }
     val gridCols = phase2Prefs.launcherGridCols.coerceIn(4, 6)
     val pageApps = visibleApps.drop(8)
     val pageCount = ((pageApps.size.coerceAtLeast(1) - 1) / (gridCols * 2) + 1).coerceIn(1, 3)
@@ -264,7 +278,7 @@ fun WidgetzLauncherHomeScreen(
                     }
                 }
 
-                // Multi-page app grid + folder preview
+                // Multi-page app grid + smart/essentials folders
                 HorizontalPager(state = pagerState, modifier = Modifier.weight(1f).fillMaxWidth()) { page ->
                     val chunkStart = page * (gridCols * 2)
                     val itemsOnPage = pageApps.drop(chunkStart).take(gridCols * 2)
@@ -273,26 +287,34 @@ fun WidgetzLauncherHomeScreen(
                         contentPadding = PaddingValues(vertical = 12.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier.graphicsLayer {
+                            val pageOffset = (pagerState.currentPage - page) + pagerState.currentPageOffsetFraction
+                            val t = LauncherPageTransition.compute(
+                                transitionKey = phase3Prefs.launcherTransitionKey,
+                                pageOffset = pageOffset,
+                                reducedMotion = tokens.reducedMotion,
+                            )
+                            scaleX = t.scale
+                            scaleY = t.scale
+                            alpha = t.alpha
+                            translationX = size.width * t.translationXFactor
+                        },
                     ) {
-                        if (page == 0 && folderGroup.isNotEmpty()) {
+                        if (page == 0 && smartFolders.isNotEmpty()) {
+                            items(smartFolders.entries.toList(), key = { "smart_folder_${it.key}" }) { (folderName, apps) ->
+                                LauncherFolderTile(
+                                    name = folderName,
+                                    count = apps.size,
+                                    onClick = { folderDialog = folderName to apps },
+                                )
+                            }
+                        } else if (page == 0 && folderGroup.isNotEmpty()) {
                             item(key = "folder_essentials") {
-                                Column(
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    modifier = Modifier.clickable { folderDialogApps = folderGroup },
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(56.dp)
-                                            .clip(RoundedCornerShape(18.dp))
-                                            .background(Color.White.copy(alpha = 0.18f))
-                                            .border(1.dp, Color.White.copy(alpha = 0.30f), RoundedCornerShape(18.dp)),
-                                        contentAlignment = Alignment.Center,
-                                    ) {
-                                        Icon(Icons.Rounded.Folder, contentDescription = "Essentials folder", tint = Color.White)
-                                    }
-                                    Spacer(Modifier.height(4.dp))
-                                    Text("Essentials", style = MaterialTheme.typography.labelMedium, color = Color.White, maxLines = 1)
-                                }
+                                LauncherFolderTile(
+                                    name = "Essentials",
+                                    count = folderGroup.size,
+                                    onClick = { folderDialog = "Essentials" to folderGroup },
+                                )
                             }
                         }
                         items(itemsOnPage, key = { it.packageName }) { app ->
@@ -399,18 +421,28 @@ fun WidgetzLauncherHomeScreen(
         }
     }
 
-    folderDialogApps?.let { apps ->
+    folderDialog?.let { (folderName, apps) ->
         AlertDialog(
-            onDismissRequest = { folderDialogApps = null },
-            title = { Text("Essentials") },
+            onDismissRequest = { folderDialog = null },
+            title = { Text("$folderName (${apps.size})") },
             text = {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    apps.forEach { app ->
-                        LauncherAppTile(app = app, dotCount = 0, onClick = { launchApp(context, app.packageName); folderDialogApps = null }, onLongClick = {})
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(3),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.height(92.dp * ((apps.size + 2) / 3).coerceIn(1, 3)),
+                ) {
+                    items(apps, key = { it.packageName }) { app ->
+                        LauncherAppTile(
+                            app = app,
+                            dotCount = if (phase2Prefs.launcherNotificationDots) dotCounts[app.packageName] ?: 0 else 0,
+                            onClick = { launchApp(context, app.packageName); folderDialog = null },
+                            onLongClick = { if (!phase2Prefs.launcherLocked) longPressedApp = app },
+                        )
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { folderDialogApps = null }) { Text("Close") } },
+            confirmButton = { TextButton(onClick = { folderDialog = null }) { Text("Close") } },
         )
     }
 
@@ -431,6 +463,44 @@ fun WidgetzLauncherHomeScreen(
                 }
             },
             dismissButton = { TextButton(onClick = { longPressedApp = null }) { Text("Cancel") } },
+        )
+    }
+}
+
+@Composable
+private fun LauncherFolderTile(
+    name: String,
+    count: Int,
+    onClick: () -> Unit,
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier
+            .clickable(onClick = onClick)
+            .padding(2.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(54.dp)
+                .clip(RoundedCornerShape(18.dp))
+                .background(Color.White.copy(alpha = 0.18f))
+                .border(1.dp, Color.White.copy(alpha = 0.30f), RoundedCornerShape(18.dp)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                Icons.Rounded.Folder,
+                contentDescription = "$name folder with $count apps",
+                tint = Color.White,
+            )
+        }
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = name,
+            style = MaterialTheme.typography.labelMedium,
+            color = Color.White,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
         )
     }
 }

@@ -6,10 +6,11 @@
 
 - **Last updated:** 2026-12-23
 - **Active branch:** `main`
-- **Current state:** **Phases 0–3 implemented (`v0.3.1-alpha.1`) with `standard` (Play Protect safe) and `full` flavors (`DEC-009`).**
+- **Current state:** **Phases 0–3 implemented (`v0.3.1-alpha.1` + `TASK-307` wiring fixes) with `standard` (Play Protect safe) and `full` flavors (`DEC-009`).**
+- **Latest fixes (`TASK-307`):** Wired `Phase3OverlaysSection` into Studio, wired `SmartFolderCategorizer` & `LauncherPageTransition` (honouring `reducedMotion`) into `WidgetzLauncherActivity`, completed Backup Payload v2 (`BackupPayloadCodec` + `glassPresetKey`/Phase 3 restore), added 7 JVM unit tests, and synced stale docs.
 - **Play Protect fix:** `app/src/standard/AndroidManifest.xml` removes `BIND_ACCESSIBILITY_SERVICE` and `BIND_NOTIFICATION_LISTENER_SERVICE` so sideloaded APKs are not blocked by Google Play Protect Enhanced Fraud Protection.
 - **Recommended APK (`standard`, Play Protect safe):** `https://github.com/SureshkrishnaB-DataEngineer/Widgetz/releases/download/v0.3.1-alpha.1/Widgetz-v0.3.1-alpha.1-standard-debug.apk` (SHA-256 `d009a92a9ab90a34af0e30515ae89ee76d3a2ee7b4c803121da82b6d0d346556`, CI run `51328526875`).
-- **Next recommended action:** Test `Widgetz-v0.3.1-alpha.1-standard-debug.apk` on real Android devices and log feedback.
+- **Next recommended action:** Confirm GitHub Actions CI run for `TASK-307` passes, optionally tag `v0.3.2-alpha.1` if releasing updated APKs, then test `standard` APK on real Android devices and log feedback.
 
 ---
 

@@ -1,6 +1,6 @@
 # DATABASE_SCHEMA.md
 
-> **Status:** Room database `widgetz_db` **v2 implemented** (`MIGRATION_1_2` non-destructive) in `:core:database` and DataStore (`widgetz_prefs` + `widgetz_phase2_prefs`) in `:core:datastore`. Cloud Firestore remains planned for optional future cloud sync.
+> **Status:** Room database `widgetz_db` **v2 implemented** (`MIGRATION_1_2` non-destructive) in `:core:database` and DataStore (`widgetz_prefs`, `widgetz_phase2_prefs`, `widgetz_phase3_prefs`) in `:core:datastore`. Cloud Firestore remains planned for optional future cloud sync.
 > Never store passwords, API keys, access tokens, or personal Accessibility data in any table or collection.
 
 ---
@@ -104,18 +104,18 @@ Supports one-tap **"Restore my original look"** (`FR-004`).
 | `previous_settings_json` | `TEXT` | — | Snapshot of DataStore appearance prefs |
 | `applied_components_json` | `TEXT` | — | Tracks widgets/shortcuts/wallpaper applied (for guided revert) |
 
-#### Phase 2 Planned Tables (Not Started)
-- `launcher_pages`, `launcher_items`, `launcher_folders` (grid coordinates, widget IDs, hidden apps)
-- `navbar_presets` (style, height, width, colour, transparency, button order, gesture actions)
-- `habit_entries` (for `FR-110` habits/streaks)
+#### Phase 2 Implemented Tables (`v2`, `MIGRATION_1_2`)
+- `launcher_items` — `id` (PK), `page_index` (Index), `cell_x`, `cell_y`, `item_type` (`app`/`folder`/`dock`/`widget`), `package_name` (Index nullable), `label`, `folder_name`, `app_widget_id`
+- `habit_entries` — `id` (PK), `title`, `daily_goal`, `current_count`, `streak_days`, `updated_date` (Index)
+- `navbar_presets` — `id` (PK), `name`, `style_key`, `height_dp`, `width_pct`, `transparency`, `accent_hex`, `swipe_up_action`, `double_tap_action`, `auto_hide_keyboard`, `auto_hide_fullscreen`
 
 ---
 
-## 2. Preferences Storage (Jetpack DataStore — Phase 1)
+## 2. Preferences Storage (Jetpack DataStore — Implemented)
 
-File name (proposed): `widgetz_prefs.preferences_pb`
+Files: `widgetz_prefs` (Phase 1), `widgetz_phase2_prefs` (Phase 2), `widgetz_phase3_prefs` (Phase 3).
 
-| Key | Type | Default | Purpose |
+| Key (`widgetz_prefs`) | Type | Default | Purpose |
 |---|---|---|---|
 | `onboarding_completed` | `Boolean` | `false` | Skip onboarding after completion/skip |
 | `starter_style` | `String` | `"liquid_glass"` | Selected onboarding style |
@@ -125,14 +125,16 @@ File name (proposed): `widgetz_prefs.preferences_pb`
 | `app_language` | `String` | `"system"` | Selected locale override |
 | `weather_unit` | `String` | `"C"` | `C` or `F` |
 | `time_format` | `String` | `"system"` | `system`, `12h`, `24h` |
-| `glass_preset` | `String` | `"balanced"` | P2: `low`, `balanced`, `high` |
-| `navbar_enabled` | `Boolean` | `false` | P2: master switch (strictly off by default) |
+
+*Phase 2 (`widgetz_phase2_prefs`):* `glass_preset`, `glass_blur`, `glass_alpha`, `glass_edge`, `glass_refraction`, `glass_depth`, `glass_shine`, `navbar_enabled` (default `false`), `navbar_consent`, `navbar_style`, `navbar_height`, `navbar_width`, `navbar_alpha`, `navbar_hide_kb`, `navbar_hide_fs`, `navbar_swipe`, `launcher_cols`, `launcher_rows`, `launcher_locked`, `launcher_dots`, `launcher_hidden`, `auto_wall_enabled`, `auto_wall_hours`, `ai_proxy_url`.
+
+*Phase 3 (`widgetz_phase3_prefs`):* `status_pill_enabled` (default `false`), `edge_lighting_enabled` (default `false`), `edge_lighting_style`, `charging_anim_enabled` (default `false`), `launcher_transition` (`slide`/`depth`/`scale`), `launcher_smart_folders` (default `true`), `ai_quota_date`, `ai_quota_used`, `billing_preview_tier`.
 
 ---
 
 ## 3. Cloud Database (Firestore — Phase 2/3, Not Started)
 
-Planned collections (final schema will be locked when Phase 2 starts):
+Planned collections (final schema will be locked when optional cloud sync is configured):
 - `users/{uid}` — minimal profile metadata (deleted cleanly on account deletion request)
 - `users/{uid}/backups/{backupId}` — exported setup/preset snapshots
 - `catalog_themes/{themeId}` — remotely curated themes/wallpapers (public read)
@@ -145,4 +147,5 @@ Planned collections (final schema will be locked when Phase 2 starts):
 
 | Version | Date | Summary |
 |---|---|---|
-| `0` | 2026-12-23 | No database created yet (Phase 0 documentation baseline). |
+| `1` | 2026-12-23 | Initial Phase 1 Room schema (9 entities + `BundledSeedCatalog`). |
+| `2` | 2026-12-23 | Non-destructive `MIGRATION_1_2` adding `launcher_items`, `habit_entries`, and `navbar_presets`. |

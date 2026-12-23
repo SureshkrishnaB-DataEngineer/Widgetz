@@ -3,6 +3,7 @@ package com.widgetz.core.data
 import com.widgetz.core.database.WidgetPresetEntity
 import com.widgetz.core.database.WidgetzDatabase
 import com.widgetz.core.datastore.Phase2PreferencesStore
+import com.widgetz.core.datastore.Phase3PreferencesStore
 import com.widgetz.core.datastore.UserPreferencesStore
 import com.widgetz.core.model.ThemeMode
 import com.widgetz.core.model.WeatherUnit
@@ -13,7 +14,7 @@ import kotlinx.serialization.json.Json
 
 @Serializable
 data class WidgetzBackupPayload(
-    val schemaVersion: Int = 1,
+    val schemaVersion: Int = CURRENT_SCHEMA_VERSION,
     val exportedAtEpochMs: Long = 0L,
     val themeModeKey: String = "system",
     val reduceTransparency: Boolean = false,
@@ -27,7 +28,12 @@ data class WidgetzBackupPayload(
     val launcherTransitionKey: String = "slide",
     val launcherSmartFolders: Boolean = true,
     val savedWidgetPresets: List<BackupWidgetPreset> = emptyList(),
-)
+) {
+    companion object {
+        const val CURRENT_SCHEMA_VERSION = 2
+        val SUPPORTED_VERSIONS = 1..CURRENT_SCHEMA_VERSION
+    }
+}
 
 @Serializable
 data class BackupWidgetPreset(
@@ -37,6 +43,28 @@ data class BackupWidgetPreset(
     val name: String,
     val configJson: String,
 )
+
+/** Pure JSON codec for backup validation and round-trip unit tests. */
+object BackupPayloadCodec {
+    private val json = Json { prettyPrint = true; ignoreUnknownKeys = true; encodeDefaults = true }
+
+    fun encode(payload: WidgetzBackupPayload): String = json.encodeToString(payload)
+
+    fun decode(rawJson: String): Result<WidgetzBackupPayload> = runCatching {
+        val payload = json.decodeFromString<WidgetzBackupPayload>(rawJson)
+        require(payload.schemaVersion in WidgetzBackupPayload.SUPPORTED_VERSIONS) {
+            "Unsupported backup version ${payload.schemaVersion}."
+        }
+        payload.copy(
+            launcherGridCols = payload.launcherGridCols.coerceIn(4, 6),
+            launcherGridRows = payload.launcherGridRows.coerceIn(5, 8),
+            launcherTransitionKey = payload.launcherTransitionKey.lowercase()
+                .takeIf { it in setOf("slide", "depth", "scale") } ?: "slide",
+            glassPresetKey = payload.glassPresetKey.lowercase()
+                .takeIf { it in setOf("low", "balanced", "high") } ?: "balanced",
+        )
+    }
+}
 
 /**
  * FR-702: Zero-cost offline Export / Import setup backups (via Android Storage Access Framework).
@@ -61,17 +89,17 @@ class LocalBackupManager(
     private val db: WidgetzDatabase,
     private val prefsStore: UserPreferencesStore,
     private val phase2Store: Phase2PreferencesStore,
+    private val phase3Store: Phase3PreferencesStore? = null,
 ) {
-    private val json = Json { prettyPrint = true; ignoreUnknownKeys = true; encodeDefaults = true }
-
     suspend fun exportJson(): String {
         val p1 = prefsStore.current()
         val p2 = phase2Store.current()
+        val p3 = phase3Store?.current()
         val presets = db.widgetPresetDao().observeAll().first().filter { it.isUserPreset }.map {
             BackupWidgetPreset(it.id, it.widgetType, it.sizePreset, it.name, it.configJson)
         }
         val payload = WidgetzBackupPayload(
-            schemaVersion = 1,
+            schemaVersion = WidgetzBackupPayload.CURRENT_SCHEMA_VERSION,
             exportedAtEpochMs = System.currentTimeMillis(),
             themeModeKey = p1.themeMode.key,
             reduceTransparency = p1.reduceTransparency,
@@ -82,21 +110,27 @@ class LocalBackupManager(
             glassPresetKey = p2.glassPresetKey,
             launcherGridCols = p2.launcherGridCols,
             launcherGridRows = p2.launcherGridRows,
+            launcherTransitionKey = p3?.launcherTransitionKey ?: "slide",
+            launcherSmartFolders = p3?.launcherSmartFolders ?: true,
             savedWidgetPresets = presets,
         )
-        return json.encodeToString(payload)
+        return BackupPayloadCodec.encode(payload)
     }
 
     suspend fun importJson(rawJson: String): Result<Int> = runCatching {
-        val payload = json.decodeFromString<WidgetzBackupPayload>(rawJson)
-        require(payload.schemaVersion in 1..2) { "Unsupported backup version ${payload.schemaVersion}." }
+        val payload = BackupPayloadCodec.decode(rawJson).getOrThrow()
         prefsStore.setThemeMode(ThemeMode.fromKey(payload.themeModeKey))
         prefsStore.setReduceTransparency(payload.reduceTransparency)
         prefsStore.setUseMaterialYou(payload.useMaterialYou)
         prefsStore.setWeatherUnit(WeatherUnit.fromKey(payload.weatherUnitKey))
         prefsStore.setDefaultWeatherCity(payload.defaultWeatherCity)
         prefsStore.setActiveWallpaperId(payload.activeWallpaperId)
+        phase2Store.setGlassPresetKey(payload.glassPresetKey)
         phase2Store.updateLauncherGrid(payload.launcherGridCols, payload.launcherGridRows)
+        phase3Store?.let { store ->
+            store.setLauncherTransition(payload.launcherTransitionKey)
+            store.setSmartFolders(payload.launcherSmartFolders)
+        }
         payload.savedWidgetPresets.forEach { p ->
             db.widgetPresetDao().upsert(
                 WidgetPresetEntity(

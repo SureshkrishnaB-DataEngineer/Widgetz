@@ -2,7 +2,7 @@
 
 > Complete functional requirement catalogue derived from [`widgets.pdf`](widgets.pdf) (Version 1.0, December 2026).
 > Priorities match the spec: **P1** (Phase 1 / first release), **P2** (Phase 2 / second release), **P3** (Phase 3 / later).
-> **Status note:** All **P1** features are `COMPLETED` (user confirmed tested). All **P2** and **P3** features are implemented across 20 modules (`v0.3.0-alpha.1`, `20/20` unit tests, `0` lint errors) and `NEEDS TESTING` on real devices (`FR-704` Billing is `PARTIALLY COMPLETED` pending live Play Console merchant setup).
+> **Status note:** All **P1** features are `COMPLETED` (user confirmed tested). All **P2** and **P3** features are implemented across 20 modules (`v0.3.1-alpha.1` `standard`/`full` flavors + `TASK-307` wiring fixes) and `NEEDS TESTING` on real devices (`FR-704` Billing is `PARTIALLY COMPLETED` pending live Play Console merchant setup).
 
 ---
 

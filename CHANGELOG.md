@@ -4,6 +4,24 @@
 
 ---
 
+## [Unreleased — Phase 3 Wiring Fixes (`TASK-307`)] — 2026-12-23
+
+### Fixed
+- **Studio Overlays UI (`FR-403`):** Rendered the previously imported-but-unused `Phase3OverlaysSection` inside `StudioSettingsScreen` so Status Pill, Notification Edge Lighting, and Charging Animation controls are accessible. Updated stale `"Help, limits & Phase 2 notes"` row label to `"Help, limits & privacy notes"`.
+- **Launcher Smart Folders & Transitions (`FR-503`):** Collected `Phase3Preferences` in `WidgetzLauncherActivity`, grouped apps with `SmartFolderCategorizer` into tappable `LauncherFolderTile` entries (with scrollable 3-column folder dialog & TalkBack counts), and added `LauncherPageTransition` (`slide`/`depth`/`scale`, respecting `reducedMotion`) to `HorizontalPager`.
+- **Backup Payload v2 (`FR-503`, `FR-702`):** Extracted `BackupPayloadCodec` with safe clamping/defaults, bumped exported `schemaVersion` from `1` to `2` (writing `launcherTransitionKey` & `launcherSmartFolders`), restored `glassPresetKey` (via new `Phase2PreferencesStore.setGlassPresetKey`) and Phase 3 launcher settings on import, and passed `phase3Store` from `StudioSettingsScreen`.
+
+### Added
+- Unit tests: `BackupPayloadCodecTest` (3 tests) in `:core:data` and `LauncherPageTransitionTest` (4 tests) in `:feature:launcher`.
+
+### Docs
+- Synced stale Phase 0/1 references in `PROJECT_CONTEXT.md`, `TECHNICAL_ARCHITECTURE.md`, `DATABASE_SCHEMA.md`, `API_DOCUMENTATION.md`, `DEPLOYMENT_GUIDE.md`, `README.md`, `TESTING_DOCUMENTATION.md`, `DEVELOPMENT_STATUS.md`, `DEVELOPMENT_PLAN.md`, `TASK_TRACKER.md`, and `SESSION_HANDOFF.md`.
+
+### Verification
+- Local VM Gradle run hit Maven Central `HTTP/2 429` while resolving `com.google.devtools.ksp:2.1.0-1.0.29`; pushed to `main` to verify via GitHub Actions `Android CI`.
+
+---
+
 ## [v0.3.1-alpha.1 — Play Protect Safe Fix] — 2026-12-23
 
 ### Fixed

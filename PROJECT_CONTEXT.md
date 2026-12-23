@@ -94,7 +94,7 @@ Five bottom tabs inside a floating glass tab bar. **Profile** and **Settings** s
 
 ## 9. Existing Implementation Details
 
-None yet. Repository currently holds only [`widgets.pdf`](widgets.pdf) and Phase 0 documentation. See [`PROJECT_AUDIT.md`](PROJECT_AUDIT.md).
+All three roadmap phases (P1–P3) are implemented across **20 Gradle modules** in Kotlin + Jetpack Compose with dual distribution flavors (`standard` Play Protect safe default, `full` optional Accessibility/NotificationListener — see `DEC-009`). See [`DEVELOPMENT_STATUS.md`](DEVELOPMENT_STATUS.md) and [`TECHNICAL_ARCHITECTURE.md`](TECHNICAL_ARCHITECTURE.md) for current details; original audit baseline preserved in [`PROJECT_AUDIT.md`](PROJECT_AUDIT.md).
 
 ## 10. Project-Wide Conventions
 

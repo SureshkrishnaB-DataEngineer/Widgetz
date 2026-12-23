@@ -1,18 +1,20 @@
 # DEPLOYMENT_GUIDE.md
 
-> **Status:** Planned build, signing, and Google Play release procedure — **no buildable project exists yet.**
+> **Status:** Buildable 20-module Android project with automated GitHub Actions CI (`.github/workflows/android-ci.yml`) and dual product flavors (`standard` Play Protect safe default, `full` optional Accessibility/NotificationListener — `DEC-009`). Play Store release keystore is not yet configured.
 > Never commit signing keystores, passwords, `local.properties`, or service-account JSONs to Git.
 
 ---
 
-## 1. Build Requirements (Planned)
+## 1. Build Requirements
 
 - **JDK:** OpenJDK 21
-- **Android SDK:** `compileSdk = 36+` (`targetSdk >= 36`, Google Play requirement for new apps as of Dec 2026), `minSdk = 29` (Android 10)
+- **Android SDK:** `compileSdk = 36` (`targetSdk = 36`, Google Play requirement for new apps as of Dec 2026), `minSdk = 29` (Android 10)
 - **Additional test target:** Android 17 (API 37 / 37.2 for backdrop blur verification)
 - **Build artifacts:**
-  - Debug APK (internal testing): `./gradlew assembleDebug`
-  - Signed Release AAB (Google Play): `./gradlew bundleRelease`
+  - Play Protect safe debug APK (recommended for sideload testing): `./gradlew :app:assembleStandardDebug`
+  - Full debug APK (ADB / Play-reviewed optional services): `./gradlew :app:assembleFullDebug`
+  - Lint check (`standard`): `./gradlew :app:lintStandardDebug`
+  - Signed Release AAB (Google Play, once keystore configured): `./gradlew :app:bundleStandardRelease` (or `:app:bundleFullRelease` after Play Console Accessibility review)
 
 ## 2. Environment Configuration & Secrets
 

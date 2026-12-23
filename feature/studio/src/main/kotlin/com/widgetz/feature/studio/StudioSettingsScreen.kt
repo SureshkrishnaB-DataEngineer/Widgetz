@@ -102,8 +102,8 @@ fun StudioSettingsScreen(
     val snapshots by restoreManager.observeSnapshots().collectAsStateWithLifecycle(initialValue = emptyList())
     val permissions = remember(prefs) { PermissionHelper.readPhase1Statuses(context) }
     val glassTier = remember(prefs.reduceTransparency) { GlassTierResolver.detectCurrent(context, prefs.reduceTransparency) }
-    val backupManager = remember(database, preferencesStore, phase2Store) {
-        LocalBackupManager(database, preferencesStore, phase2Store)
+    val backupManager = remember(database, preferencesStore, phase2Store, phase3Store) {
+        LocalBackupManager(database, preferencesStore, phase2Store, phase3Store)
     }
 
     var restoreConfirmOpen by remember { mutableStateOf(false) }
@@ -312,6 +312,9 @@ fun StudioSettingsScreen(
         // Phase 2: Optional Nav Bar Studio (FR-401)
         NavBarStudioSection(phase2Store = phase2Store, onShowMessage = onShowMessage)
 
+        // Phase 3: Optional Status Pill, Edge Lighting & Charging Animation (FR-403)
+        Phase3OverlaysSection(phase3Store = phase3Store, onShowMessage = onShowMessage)
+
         // Phase 2: Notification Access shortcut for Music Widget & Launcher dots (FR-109, FR-502)
         val notifGranted = remember(prefs) { NotificationAccessBridge.isEnabledInSettings(context) }
         LiquidGlassSurface(cornerRadius = 24.dp) {
@@ -470,7 +473,7 @@ fun StudioSettingsScreen(
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                     Icon(Icons.Rounded.HelpOutline, contentDescription = null, tint = tokens.onBackdrop)
                     Spacer(Modifier.width(8.dp))
-                    Text("Help, limits & Phase 2 notes", style = MaterialTheme.typography.titleMedium, color = tokens.onBackdrop)
+                    Text("Help, limits & privacy notes", style = MaterialTheme.typography.titleMedium, color = tokens.onBackdrop)
                 }
                 TextButton(onClick = { helpDialogOpen = true }) { Text("View", color = WidgetzColors.Aqua) }
             }

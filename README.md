@@ -32,37 +32,37 @@ If you are a developer or AI coding agent joining this repository, read [`AGENTS
 
 ---
 
-## Main Features (Planned)
+## Main Features
 
-- **Phase 1 (MVP):** Onboarding (≤ 3 steps), Discover/Themes, 6 core widgets + Widget Studio, 6 icon packs + custom icon maker + shortcut apply, wallpapers + one-tap theme checklist, favourites, permission manager, one-tap "Restore my original look".
-- **Phase 2:** Custom home screen launcher, API-tiered liquid glass engine, Music/Quick controls/Steps/Contacts widgets, optional Accessibility-based Nav Bar Studio, live/parallax/auto-changing wallpapers, Gemini AI theme generation, optional sign-in & cloud backup.
-- **Phase 3:** Island-style pill & edge lighting overlays, launcher smart folders & page transitions, community gallery & creator store with moderation, Google Play Billing, AI wallpapers/icons.
+- **Phase 1 (MVP — `COMPLETED`):** Onboarding (≤ 3 steps), Discover/Themes, 6 core widgets + Widget Studio, 6 icon packs + custom icon maker + shortcut apply, wallpapers + one-tap theme checklist, favourites, permission manager, one-tap "Restore my original look".
+- **Phase 2 (`NEEDS TESTING`):** Custom home screen launcher, API-tiered liquid glass engine, Music/Quick controls/Steps/Contacts widgets, optional Accessibility-based Nav Bar Studio (`full` flavor), live/parallax/auto-changing wallpapers, Gemini AI theme generation (proxy template), offline JSON export/import backup.
+- **Phase 3 (`NEEDS TESTING`):** Status Pill, edge lighting & charging overlays, launcher smart folders & page transitions, community showcase & moderation preview, Widgetz Plus billing preview (`FR-704` `PARTIALLY COMPLETED`), AI safety filters, quotas & wallpaper apply.
 
 See [`REQUIREMENTS.md`](REQUIREMENTS.md) for the complete list and priorities.
 
-## Planned Technology Stack
+## Technology Stack
 
-- **App:** Kotlin, Jetpack Compose, MVVM, feature-based Gradle modules
+- **App:** Kotlin `2.1.0`, Jetpack Compose, Material 3, MVVM, 20 feature-based Gradle modules (`standard` Play Protect safe default & `full` flavors — `DEC-009`)
 - **Widgets:** Jetpack Glance + `WorkManager`
-- **Local Data:** Room + Jetpack DataStore
-- **Backend:** Firebase (optional Auth, Firestore, Storage, Remote Config, Crashlytics) + server-side proxy for Gemini / Play Billing verification
-- **Payments:** Google Play Billing (server-side checks)
-- **Android Targets:** `minSdk = 29` (Android 10), `targetSdk >= 36` (Android 16), test on API 37
+- **Local Data:** Room `2.7.0` (`widgetz_db` v2) + Jetpack DataStore (`widgetz_prefs`, `widgetz_phase2_prefs`, `widgetz_phase3_prefs`)
+- **Backend / Weather:** Open-Meteo (zero-cost weather) + optional Cloudflare Workers proxy template (`backend/gemini-proxy/worker.js`) for Gemini / reports / Play Billing verification
+- **Android Targets:** `minSdk = 29` (Android 10), `targetSdk = 36` (Android 16), test on API 37
 
 ## Installation & Environment Setup
 
-Required local tools for Phase 1 development:
+Required local tools:
 - JDK 21 (OpenJDK 21 verified)
 - Android SDK with platform `android-36` (`compileSdk = 36`, `targetSdk = 36`, `minSdk = 29`) and build-tools `35.0.0+`
 - Android Studio (latest stable) recommended for Compose previews, Layout Inspector, and device deployment
 
 ## Running & Testing
 
-Verified commands using the bundled Gradle `8.11.1` wrapper:
-- Build debug APK: `./gradlew :app:assembleDebug` *(outputs `app/build/outputs/apk/debug/app-debug.apk`)*
+Commands using the bundled Gradle `8.11.1` wrapper:
+- Build Play Protect safe debug APK (recommended): `./gradlew :app:assembleStandardDebug` *(outputs `app/build/outputs/apk/standard/debug/app-standard-debug.apk`)*
+- Build full debug APK (optional Accessibility/NotificationListener): `./gradlew :app:assembleFullDebug` *(outputs `app/build/outputs/apk/full/debug/app-full-debug.apk`)*
 - Run unit tests: `./gradlew testDebugUnitTest`
-- Run lint checks: `./gradlew :app:lintDebug`
-- Run instrumented UI tests (device/emulator required): `./gradlew connectedDebugAndroidTest`
+- Run lint checks: `./gradlew :app:lintStandardDebug`
+- Run instrumented UI tests (device/emulator required): `./gradlew connectedStandardDebugAndroidTest`
 
 See [`TESTING_DOCUMENTATION.md`](TESTING_DOCUMENTATION.md) for quality targets, latest results, and multi-brand testing requirements.
 

@@ -1,6 +1,6 @@
 # TECHNICAL_ARCHITECTURE.md
 
-> **Status:** Phase 1 modular MVVM architecture **implemented and compiling cleanly** (15 modules). Phase 2/3 modules (`:core:glass`, `:feature:launcher`, `:feature:navbar`, `:feature:ai`, `:feature:community`) are not yet created.
+> **Status:** **Phases 0–3 modular MVVM architecture implemented across 20 Gradle modules** with `standard` (Play Protect safe) and `full` product flavors (`DEC-009`).
 
 ---
 
@@ -119,19 +119,17 @@ Defined in [`widgets.pdf`](widgets.pdf) §6.4:
 - **Server-side secret isolation:** Gemini API keys and Google Play Billing verification credentials live strictly on the backend server/proxy — never embedded in `BuildConfig`, `strings.xml`, or client assets.
 - **Accessibility privacy guarantee:** `AccessibilityService` (P2/P3) must never read, log, transmit, or store screen text, keystrokes, or personal data.
 
-## 6. Third-Party Integrations (Planned)
+## 6. Third-Party Integrations
 
-- Jetpack Compose / Material 3 / Navigation Compose
-- Jetpack Glance & AndroidX `WorkManager`
-- Room & Jetpack DataStore
-- Dependency Injection (Hilt proposed — pending `DEC-006`)
-- Image loading (Coil proposed — pending `DEC-006`)
-- HTTP client (Ktor or Retrofit/OkHttp — pending `DEC-006`)
-- Weather API (provider pending `DEC-003`)
-- Health Connect SDK (P2 `FR-110`)
-- Firebase Suite (Auth, Firestore, Storage, Remote Config, Crashlytics — timing pending `DEC-005`)
-- Gemini API via backend proxy (P2/P3)
-- Google Play Billing Library (P3)
+- Jetpack Compose / Material 3 / Navigation Compose (implemented)
+- Jetpack Glance & AndroidX `WorkManager` (implemented)
+- Room v2 & Jetpack DataStore (implemented)
+- Dependency Injection: Manual `AppContainer` graph (`DEC-006`, implemented)
+- Image loading: Coil `2.7.0` (`DEC-006`)
+- HTTP client: OkHttp `4.12.0` + Kotlinx Serialization `1.7.3` (`DEC-006`, implemented)
+- Weather API: Open-Meteo (`DEC-003`, implemented with Room `weather_cache` fallback)
+- Backend proxy template: Cloudflare Workers (`backend/gemini-proxy/worker.js`, not yet deployed)
+- Optional future integrations (deferred for zero cost): Health Connect SDK (`FR-110`), Firebase Suite (`DEC-005`), live Gemini API behind proxy, Google Play Billing Library (`FR-704`)
 
 ## 7. Key Technical Decisions
 

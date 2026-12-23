@@ -127,6 +127,13 @@ class Phase2PreferencesStore(private val context: Context) {
         }
     }
 
+    suspend fun setGlassPresetKey(presetKey: String) {
+        val safeKey = presetKey.lowercase().takeIf { it in setOf("low", "balanced", "high") } ?: "balanced"
+        context.phase2DataStore.edit { p ->
+            p[Keys.GLASS_PRESET] = safeKey
+        }
+    }
+
     suspend fun setNavBarEnabled(enabled: Boolean) {
         context.phase2DataStore.edit { it[Keys.NAVBAR_ENABLED] = enabled }
     }

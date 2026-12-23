@@ -42,9 +42,10 @@
 
 | Task ID | Description | Priority | Phase | Status | Completed |
 |---|---|---|---|---|---|
-| `TASK-301` | Status Pill (Music/Timer/Charging), Notification Edge Lighting & Charging Animation (`:feature:navbar`, `FR-403`, OFF by default, reduced motion) | Medium | Phase 3 | `NEEDS TESTING` | — |
-| `TASK-302` | Launcher page transitions (`slide`/`depth`/`scale`), `SmartFolderCategorizer` (unit tested) & backup payload v2 (`FR-503`) | Medium | Phase 3 | `NEEDS TESTING` | — |
+| `TASK-301` | Status Pill (Music/Timer/Charging), Notification Edge Lighting & Charging Animation (`:feature:navbar`, `FR-403`, OFF by default, reduced motion) — wired in `StudioSettingsScreen` | Medium | Phase 3 | `NEEDS TESTING` | — |
+| `TASK-302` | Launcher page transitions (`slide`/`depth`/`scale` + reduced motion), `SmartFolderCategorizer` wired in Launcher & Backup Payload v2 (`FR-503`) + unit tests | Medium | Phase 3 | `NEEDS TESTING` | — |
 | `TASK-303` | AI wallpapers & icon swatches, `PromptSafetyFilter`, `AiQuotaPolicy` (5/day), unit tests & report button (`FR-602`) | Medium | Phase 3 | `NEEDS TESTING` | — |
 | `TASK-304` | Community Gallery & Creator Store showcase (`:feature:community`, `FR-703`) with moderation queue & reporting + unit tests | High | Phase 3 | `NEEDS TESTING` | — |
 | `TASK-305` | Widgetz Plus preview UI, `BillingRepository` contract (`FR-704`), `/v1/billing/verify` & `/v1/reports` backend stubs (live Play Billing requires merchant account) | Critical | Phase 3 | `PARTIALLY COMPLETED` | — |
-| `TASK-306` | Phase 3 QA: `20/20` unit tests passed, `0` lint errors, `v0.3.0-alpha.1` APK built — **pending:** real-device QA & live Play Console compliance audit | Critical | Phase 3 | `PARTIALLY COMPLETED` | — |
+| `TASK-306` | Phase 3 QA (`v0.3.0-alpha.1` / `v0.3.1-alpha.1`): dual `standard`/`full` flavors verified in CI (`51328526875`) — **pending:** real-device QA & live Play Console compliance audit | Critical | Phase 3 | `PARTIALLY COMPLETED` | — |
+| `TASK-307` | Post-audit wiring fixes: render `Phase3OverlaysSection`, wire Launcher smart folders/transitions, complete Backup v2 export/import, add `BackupPayloadCodecTest` & `LauncherPageTransitionTest`, sync stale docs | High | Phase 3 | `NEEDS TESTING` | — |
