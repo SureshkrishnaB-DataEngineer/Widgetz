@@ -8,6 +8,7 @@
 - **Active branch:** `main`
 - **Current state:** **Phases 0–3 implemented (`v0.3.1-alpha.1`) with `standard` (Play Protect safe) and `full` flavors (`DEC-009`).**
 - **Play Protect fix:** `app/src/standard/AndroidManifest.xml` removes `BIND_ACCESSIBILITY_SERVICE` and `BIND_NOTIFICATION_LISTENER_SERVICE` so sideloaded APKs are not blocked by Google Play Protect Enhanced Fraud Protection.
+- **Recommended APK (`standard`, Play Protect safe):** `https://github.com/SureshkrishnaB-DataEngineer/Widgetz/releases/download/v0.3.1-alpha.1/Widgetz-v0.3.1-alpha.1-standard-debug.apk` (SHA-256 `d009a92a9ab90a34af0e30515ae89ee76d3a2ee7b4c803121da82b6d0d346556`, CI run `51328526875`).
 - **Next recommended action:** Test `Widgetz-v0.3.1-alpha.1-standard-debug.apk` on real Android devices and log feedback.
 
 ---

@@ -12,6 +12,7 @@
 - Verified merged `standardDebug` manifest contains **zero** restricted fraud-trigger services or permissions.
 - Updated `.github/workflows/android-ci.yml` to build & attach both `standard` and `full` debug APKs on `v*` tags.
 - Bumped version to `versionCode = 4`, `versionName = "0.3.1-alpha.1"`.
+- Published via CI run `51328526875` (`Widgetz-v0.3.1-alpha.1-standard-debug.apk`, SHA-256 `d009a92a9ab90a34af0e30515ae89ee76d3a2ee7b4c803121da82b6d0d346556`).
 
 ---
 
