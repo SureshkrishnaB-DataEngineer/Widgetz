@@ -24,6 +24,8 @@ data class WidgetzBackupPayload(
     val glassPresetKey: String = "balanced",
     val launcherGridCols: Int = 4,
     val launcherGridRows: Int = 6,
+    val launcherTransitionKey: String = "slide",
+    val launcherSmartFolders: Boolean = true,
     val savedWidgetPresets: List<BackupWidgetPreset> = emptyList(),
 )
 

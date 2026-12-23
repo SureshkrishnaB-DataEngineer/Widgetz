@@ -34,6 +34,7 @@ dependencies {
     implementation(project(":feature:launcher"))
     implementation(project(":feature:navbar"))
     implementation(project(":feature:ai"))
+    implementation(project(":feature:community"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))

@@ -2,8 +2,8 @@
 
 A native Android personalization app that lets users restyle their phone in a few taps — themes, widgets, icons, wallpapers, navigation bar, custom home screen launcher, and liquid-glass visual effects — while remaining simple for first-time users and deep for power users.
 
-> **Project Status:** **Phase 1 `COMPLETED` | Phase 2 (`v0.2.0-alpha.1`) Implemented, Compiled & Unit-Tested (`NEEDS TESTING` on real devices).**
-> 19 Gradle modules compile cleanly, `16/16` unit tests pass, Android Lint reports `0` errors. Original specification: [`widgets.pdf`](widgets.pdf) (Version 1.0, December 2026).
+> **Project Status:** **Phase 1 `COMPLETED` | Phases 2 & 3 (`v0.3.0-alpha.1`) Implemented, Compiled & Unit-Tested (`NEEDS TESTING` on real devices).**
+> 20 Gradle modules compile cleanly, `20/20` unit tests pass, Android Lint reports `0` errors. Original specification: [`widgets.pdf`](widgets.pdf) (Version 1.0, December 2026).
 
 ---
 

@@ -42,4 +42,5 @@ include(
     ":feature:launcher",
     ":feature:navbar",
     ":feature:ai",
+    ":feature:community",
 )

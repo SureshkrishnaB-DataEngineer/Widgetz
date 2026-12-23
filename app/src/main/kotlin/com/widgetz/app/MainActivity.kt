@@ -183,6 +183,7 @@ private fun WidgetzMainShell(container: com.widgetz.core.data.AppContainer) {
                     StudioSettingsScreen(
                         preferencesStore = container.preferencesStore,
                         phase2Store = container.phase2PreferencesStore,
+                        phase3Store = container.phase3PreferencesStore,
                         database = container.database,
                         restoreManager = container.restoreManager,
                         onShowMessage = ::showMessage,

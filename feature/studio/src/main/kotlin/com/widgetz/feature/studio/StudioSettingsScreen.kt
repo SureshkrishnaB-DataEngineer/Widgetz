@@ -55,6 +55,8 @@ import com.widgetz.core.data.NotificationAccessBridge
 import com.widgetz.core.database.WidgetzDatabase
 import com.widgetz.core.datastore.Phase2Preferences
 import com.widgetz.core.datastore.Phase2PreferencesStore
+import com.widgetz.core.datastore.Phase3Preferences
+import com.widgetz.core.datastore.Phase3PreferencesStore
 import com.widgetz.core.datastore.UserPreferencesStore
 import com.widgetz.core.designsystem.components.LiquidGlassSurface
 import com.widgetz.core.designsystem.theme.WidgetzColors
@@ -70,22 +72,23 @@ import com.widgetz.core.model.WeatherUnit
 import com.widgetz.core.permissions.PermissionHelper
 import com.widgetz.core.restore.RestoreManager
 import com.widgetz.feature.ai.AiThemeGeneratorSection
+import com.widgetz.feature.community.CommunityAndBillingSection
 import com.widgetz.feature.launcher.WidgetzLauncherActivity
 import com.widgetz.feature.launcher.createDefaultHomeRoleIntent
 import com.widgetz.feature.navbar.NavBarStudioSection
+import com.widgetz.feature.navbar.Phase3OverlaysSection
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * FR-004, FR-005, FR-701 (Phase 1) + Phase 2 Studio controls:
- * Built-in Launcher, Liquid Glass Engine, Nav Bar Studio, AI Theme Studio,
- * Notification Access (Music & Dots), and offline JSON Backup Export/Import.
+ * FR-004, FR-005, FR-701 (Phase 1) + Phase 2 & Phase 3 Studio Hub.
  */
 @Composable
 fun StudioSettingsScreen(
     preferencesStore: UserPreferencesStore,
     phase2Store: Phase2PreferencesStore,
+    phase3Store: Phase3PreferencesStore,
     database: WidgetzDatabase,
     restoreManager: RestoreManager,
     onShowMessage: (String) -> Unit,
@@ -95,6 +98,7 @@ fun StudioSettingsScreen(
     val scope = rememberCoroutineScope()
     val prefs by preferencesStore.preferencesFlow.collectAsStateWithLifecycle(initialValue = UserPreferences())
     val p2 by phase2Store.flow.collectAsStateWithLifecycle(initialValue = Phase2Preferences())
+    val p3 by phase3Store.flow.collectAsStateWithLifecycle(initialValue = Phase3Preferences())
     val snapshots by restoreManager.observeSnapshots().collectAsStateWithLifecycle(initialValue = emptyList())
     val permissions = remember(prefs) { PermissionHelper.readPhase1Statuses(context) }
     val glassTier = remember(prefs.reduceTransparency) { GlassTierResolver.detectCurrent(context, prefs.reduceTransparency) }
@@ -201,6 +205,20 @@ fun StudioSettingsScreen(
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Text("Notification dots", style = MaterialTheme.typography.bodyMedium, color = tokens.onBackdrop)
                     Switch(checked = p2.launcherNotificationDots, onCheckedChange = { v -> scope.launch { phase2Store.setLauncherDots(v) } })
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text("Smart folders (auto-group)", style = MaterialTheme.typography.bodyMedium, color = tokens.onBackdrop)
+                    Switch(checked = p3.launcherSmartFolders, onCheckedChange = { v -> scope.launch { phase3Store.setSmartFolders(v) } })
+                }
+                Text("Page transition", style = MaterialTheme.typography.labelMedium, color = tokens.onBackdropMuted)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf("slide" to "Slide", "depth" to "Depth", "scale" to "Scale").forEach { (key, label) ->
+                        FilterChip(
+                            selected = p3.launcherTransitionKey == key,
+                            onClick = { scope.launch { phase3Store.setLauncherTransition(key) } },
+                            label = { Text(label, style = MaterialTheme.typography.labelMedium) },
+                        )
+                    }
                 }
                 if (p2.launcherHiddenPackages.isNotEmpty()) {
                     TextButton(onClick = {
@@ -322,8 +340,16 @@ fun StudioSettingsScreen(
             }
         }
 
-        // Phase 2: AI Theme Studio (FR-601 — zero API keys in APK)
-        AiThemeGeneratorSection(phase2Store = phase2Store, onShowMessage = onShowMessage)
+        // Phase 2/3: AI Theme, Wallpaper & Icon Studio (FR-601, FR-602 — zero API keys in APK)
+        AiThemeGeneratorSection(
+            phase2Store = phase2Store,
+            phase3Store = phase3Store,
+            restoreManager = restoreManager,
+            onShowMessage = onShowMessage,
+        )
+
+        // Phase 3: Community Showcase, Moderation & Widgetz Plus Preview (FR-703, FR-704)
+        CommunityAndBillingSection(phase3Store = phase3Store, onShowMessage = onShowMessage)
 
         // Phase 2: Offline Export / Import Setup Backup (FR-702)
         LiquidGlassSurface(cornerRadius = 24.dp) {
@@ -475,14 +501,14 @@ fun StudioSettingsScreen(
     if (helpDialogOpen) {
         AlertDialog(
             onDismissRequest = { helpDialogOpen = false },
-            title = { Text("About Widgetz (Phase 2)") },
+            title = { Text("About Widgetz (Phase 3)") },
             text = {
                 Text(
                     "Widgetz works strictly within unrooted Android limits:\n\n" +
-                        "• Custom Launcher & Nav Bar overlay are 100% optional.\n" +
+                        "• Custom Launcher, Nav Bar & Overlays are 100% optional and off by default.\n" +
                         "• AccessibilityService sets canRetrieveWindowContent=false and collects zero personal data.\n" +
-                        "• AI Theme Studio stores zero API keys inside the APK.\n" +
-                        "• Phase 3 (Island pill, Edge lighting, Community store & Play Billing) comes next.\n\n" +
+                        "• AI Theme Studio stores zero API keys inside the APK and enforces safety filters & daily quotas.\n" +
+                        "• Community Showcase runs offline with moderation & reporting; Play Billing is in preview mode.\n\n" +
                         "Issues & feedback: github.com/SureshkrishnaB-DataEngineer/Widgetz",
                 )
             },

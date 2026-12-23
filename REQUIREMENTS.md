@@ -2,7 +2,7 @@
 
 > Complete functional requirement catalogue derived from [`widgets.pdf`](widgets.pdf) (Version 1.0, December 2026).
 > Priorities match the spec: **P1** (Phase 1 / first release), **P2** (Phase 2 / second release), **P3** (Phase 3 / later).
-> **Status note:** All **P1** features are `COMPLETED` (user confirmed tested on `v0.1.0-alpha.1`). All **P2** features are implemented, compiled, lint-clean (`0` errors), and `NEEDS TESTING` on real devices (`v0.2.0-alpha.1`). **P3** features remain `NOT STARTED`.
+> **Status note:** All **P1** features are `COMPLETED` (user confirmed tested). All **P2** and **P3** features are implemented across 20 modules (`v0.3.0-alpha.1`, `20/20` unit tests, `0` lint errors) and `NEEDS TESTING` on real devices (`FR-704` Billing is `PARTIALLY COMPLETED` pending live Play Console merchant setup).
 
 ---
 
@@ -58,7 +58,7 @@ Common widget specs: Sizes `2x1`, `2x2`, `4x1`, `4x2`, `4x4`, resizable. Customi
 |---|---|---|---|---|---|---|---|
 | `FR-401` | Nav Bar Studio & Accessibility Overlay | P2 | Styles: liquid pill, neon line, glass dock, gradient wave, animated characters, custom image. Height/width/colour/transparency/button order/icons; tap/double-tap/long-press/swipe actions; auto-hide (keyboard, games, video, fullscreen). | Master switch **off by default**; instant off switch. Requires `AccessibilityService` after prominent disclosure & consent. | `AccessibilityService` | Zero personal data collected; app works completely if denied/blocked (e.g. Android 17 Advanced Protection); auto-hides reliably. | `NEEDS TESTING` |
 | `FR-402` | Liquid Glass Rendering Engine | P2 | Controls: blur strength, tint, transparency, edge highlight, refraction, depth, motion shine. Presets: Low, Balanced, High. | Tiered rendering: API 37.2+ `setBackdropRenderEffect`; API 33–37.1 custom AGSL shader blur/refraction; API 31–32 simple blur; older/low-end/battery-saver translucent panel (no blur). | Compose / RenderEffect / AGSL | Automatic capability detection; respects "Reduce transparency"; maintains ≥ 60 fps on mid-range hardware. | `NEEDS TESTING` |
-| `FR-403` | Island-Style Pill, Edge Lighting & Charging Animation | P3 | Dynamic pill overlay for music/timer/charging; notification edge lighting; charging animation. | Optional overlay permissions + Notification listener as needed. | `FR-401`, Notification Listener | Strictly optional; instant toggle off; Play Store policy verified prior to release. | `NOT STARTED` |
+| `FR-403` | Island-Style Pill, Edge Lighting & Charging Animation | P3 | Dynamic pill overlay for music/timer/charging; notification edge lighting; charging animation. | Optional overlay permissions + Notification listener as needed. | `FR-401`, Notification Listener | Strictly optional; instant toggle off; Play Store policy verified prior to release. | `NEEDS TESTING` |
 
 ## Launcher (Spec §6.5)
 
@@ -66,14 +66,14 @@ Common widget specs: Sizes `2x1`, `2x2`, `4x1`, `4x2`, `4x4`, resizable. Customi
 |---|---|---|---|---|---|---|---|
 | `FR-501` | Custom Home Screen Launcher | P2 | Grid `4x5` to `6x8`, multiple pages, dock, folders, A–Z app drawer with search, Android widget hosting (`AppWidgetHost`). | Requests `ROLE_HOME` only when user taps "Use as my launcher". | Room, `AppWidgetHost`, `LauncherApps` | Daily-driver stable; hosts standard & own widgets; handles app install/uninstall events; smooth icon grid & dock. | `NEEDS TESTING` |
 | `FR-502` | Launcher Gestures, Hide Apps & Dots | P2 | Swipe/double-tap gestures, hide apps, lock layout, notification dots. | Notification dots require Notification access. | `FR-501`, Notification Listener | Gestures configurable and conflict-free; tested across multiple OEM brands; dots degrade cleanly without permission. | `NEEDS TESTING` |
-| `FR-503` | Launcher Page Transitions, Smart Folders & Backup | P3 | Transition animations, auto-grouped smart folders, layout backup/restore. | Serialized layout stored locally & optionally in cloud. | `FR-501`, `FR-702` | Layout restores cleanly across restarts/reinstalls; transitions honour reduced motion. | `NOT STARTED` |
+| `FR-503` | Launcher Page Transitions, Smart Folders & Backup | P3 | Transition animations, auto-grouped smart folders, layout backup/restore. | Serialized layout stored locally & optionally in cloud. | `FR-501`, `FR-702` | Layout restores cleanly across restarts/reinstalls; transitions honour reduced motion. | `NEEDS TESTING` |
 
 ## AI Features — Gemini (Spec §6.7)
 
 | ID | Feature Name | Pri | Description | Inputs / Outputs / Permissions | Dependencies | Acceptance Criteria | Status |
 |---|---|---|---|---|---|---|---|
 | `FR-601` | AI Theme Generator (Gemini) | P2 | "Make a theme from my photo" and "Describe your style" generating colours, wallpaper match, and widget styles. | Input: user photo (Photo Picker) or text prompt. Sent to backend proxy holding Gemini API key. | Backend proxy, Gemini API | Zero API keys in APK; validates/sanitizes returned palette; clear error/offline handling. | `NEEDS TESTING` |
-| `FR-602` | AI Wallpapers & Icon Styles | P3 | Generate custom wallpapers and icon style sets with usage limits, content filtering, and report button. | Server-enforced quotas, safety filtering, report endpoint. | Backend proxy, Play Billing | Enforces free/premium quotas; abusive content blocked & reportable; transparent user disclosures. | `NOT STARTED` |
+| `FR-602` | AI Wallpapers & Icon Styles | P3 | Generate custom wallpapers and icon style sets with usage limits, content filtering, and report button. | Server-enforced quotas, safety filtering, report endpoint. | Backend proxy, Play Billing | Enforces free/premium quotas; abusive content blocked & reportable; transparent user disclosures. | `NEEDS TESTING` |
 
 ## Account, Sharing, Settings & Monetization (Spec §6.8, §9)
 
@@ -81,8 +81,8 @@ Common widget specs: Sizes `2x1`, `2x2`, `4x1`, `4x2`, `4x4`, resizable. Customi
 |---|---|---|---|---|---|---|---|
 | `FR-701` | Settings, Permission Manager, Help & Feedback | P1 | Favourites management, permission dashboard with plain-language explanations, language picker, help & feedback. | Reads live OS permission states; deep-links to settings only on explicit tap. | DataStore | Shows accurate granted/denied state for every permission; never nags at launch. | `COMPLETED` |
 | `FR-702` | Optional Sign-In, Cloud Backup & Share Links | P2 | Optional Firebase Auth, cloud backup of presets/setups, local export/import, shareable links. | Mandatory **in-app and web account deletion** when accounts exist. | Firebase Auth, Firestore, Storage | Core app fully usable without account; export/import validates schema; deletion wipes user cloud data. | `NEEDS TESTING` |
-| `FR-703` | Community Gallery & Creator Store | P3 | Publish/browse creator setups with moderation, reporting, and store review workflow. | Backend moderation queue, abuse reporting. | `FR-702`, Firestore, Storage | Moderation checks active before public visibility; report flow functional; privacy policy updated. | `NOT STARTED` |
-| `FR-704` | Free / Premium Subscriptions & Billing | P3 | Google Play Billing (monthly, yearly, one-time) unlocking all packs, advanced glass controls, AI, cloud backup. | Server-side purchase verification; no ads over home screen or apply flows. | Play Billing Library, Backend | Receipt verification server-side; restore purchases works; clear upgrade/cancel UI. | `NOT STARTED` |
+| `FR-703` | Community Gallery & Creator Store | P3 | Publish/browse creator setups with moderation, reporting, and store review workflow. | Backend moderation queue, abuse reporting. | `FR-702`, Firestore, Storage | Moderation checks active before public visibility; report flow functional; privacy policy updated. | `NEEDS TESTING` |
+| `FR-704` | Free / Premium Subscriptions & Billing | P3 | Google Play Billing (monthly, yearly, one-time) unlocking all packs, advanced glass controls, AI, cloud backup. | Server-side purchase verification; no ads over home screen or apply flows. | Play Billing Library, Backend | Receipt verification server-side; restore purchases works; clear upgrade/cancel UI. | `PARTIALLY COMPLETED` |
 
 ---
 
