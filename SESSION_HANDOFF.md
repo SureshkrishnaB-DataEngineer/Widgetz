@@ -9,7 +9,8 @@
 - **Active branch:** `main`
 - **Current development phase:** Phase 2 — Power Features (`NEEDS TESTING` on real devices)
 - **Phase 1 status:** `COMPLETED` / `VERIFIED` (user confirmed tested on 2026-12-23; `v0.1.0-alpha.1` green CI).
-- **Phase 2 build:** `v0.2.0-alpha.1` (`19` Gradle modules, `16/16` unit tests passed, `0` lint errors, `64 MB` debug APK).
+- **Phase 2 build:** `v0.2.0-alpha.1` (`19` Gradle modules, `16/16` unit tests passed, `0` lint errors, CI run `51322468264` green).
+- **Downloadable test APK:** `https://github.com/SureshkrishnaB-DataEngineer/Widgetz/releases/download/v0.2.0-alpha.1/Widgetz-v0.2.0-alpha.1-debug.apk` (SHA-256 `a8a05a5417b00b20f513b4fde53f7dca2ae38a35462cffe9a3b21c8be66f5fda`).
 - **Next recommended task:** Real-device QA of Phase 2 (`TASK-211`: launcher stability, special-permissions-refused matrix, Accessibility disclosure/consent, secondary widgets, live wallpaper), then proceed to Phase 3 (`TASK-301`–`TASK-306`).
 
 ---
