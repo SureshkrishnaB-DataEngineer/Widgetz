@@ -30,17 +30,24 @@ jobs:
       - name: Run unit tests
         run: ./gradlew testDebugUnitTest --stacktrace
 
-      - name: Build debug APK
-        run: ./gradlew :app:assembleDebug --stacktrace
+      - name: Build standard (Play Protect safe) and full debug APKs
+        run: ./gradlew :app:assembleStandardDebug :app:assembleFullDebug --stacktrace
 
-      - name: Run Android Lint
-        run: ./gradlew :app:lintDebug --stacktrace
+      - name: Run Android Lint (standard)
+        run: ./gradlew :app:lintStandardDebug --stacktrace
 
-      - name: Upload debug APK artifact
+      - name: Upload standard debug APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Widgetz-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: Widgetz-standard-debug-apk
+          path: app/build/outputs/apk/standard/debug/app-standard-debug.apk
+          retention-days: 30
+
+      - name: Upload full debug APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Widgetz-full-debug-apk
+          path: app/build/outputs/apk/full/debug/app-full-debug.apk
           retention-days: 30
 
   publish-prerelease:
@@ -50,35 +57,42 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Download debug APK artifact
+      - name: Download APK artifacts
         uses: actions/download-artifact@v4
         with:
-          name: Widgetz-debug-apk
           path: dist
 
-      - name: Rename APK and compute checksum
+      - name: Rename APKs and compute checksums
         id: pkg
         run: |
           TAG="${GITHUB_REF_NAME}"
-          APK_NAME="Widgetz-${TAG}-debug.apk"
-          mv dist/app-debug.apk "dist/${APK_NAME}"
-          SHA="$(sha256sum "dist/${APK_NAME}" | awk '{print $1}')"
-          echo "apk_name=${APK_NAME}" >> "$GITHUB_OUTPUT"
-          echo "sha256=${SHA}" >> "$GITHUB_OUTPUT"
+          STD_NAME="Widgetz-${TAG}-standard-debug.apk"
+          FULL_NAME="Widgetz-${TAG}-full-debug.apk"
+          mv dist/Widgetz-standard-debug-apk/app-standard-debug.apk "dist/${STD_NAME}"
+          mv dist/Widgetz-full-debug-apk/app-full-debug.apk "dist/${FULL_NAME}"
+          STD_SHA="$(sha256sum "dist/${STD_NAME}" | awk '{print $1}')"
+          FULL_SHA="$(sha256sum "dist/${FULL_NAME}" | awk '{print $1}')"
+          echo "std_name=${STD_NAME}" >> "$GITHUB_OUTPUT"
+          echo "full_name=${FULL_NAME}" >> "$GITHUB_OUTPUT"
+          echo "std_sha=${STD_SHA}" >> "$GITHUB_OUTPUT"
+          echo "full_sha=${FULL_SHA}" >> "$GITHUB_OUTPUT"
 
-      - name: Publish GitHub pre-release with APK
+      - name: Publish GitHub pre-release with APKs
         uses: softprops/action-gh-release@v2
         with:
           prerelease: true
-          name: "Widgetz ${{ github.ref_name }} (Phase 1 Debug Test Build)"
-          files: "dist/${{ steps.pkg.outputs.apk_name }}"
+          name: "Widgetz ${{ github.ref_name }} (Play Protect Safe Fix)"
+          files: |
+            dist/${{ steps.pkg.outputs.std_name }}
+            dist/${{ steps.pkg.outputs.full_name }}
           body: |
-            Phase 1 Core MVP debug build (`${{ github.sha }}`) — unit tests & Android Lint passed in GitHub Actions.
+            Build from `${{ github.sha }}` — unit tests & Android Lint passed.
 
-            ### How to install on Android
-            1. Download `${{ steps.pkg.outputs.apk_name }}` below on your phone.
-            2. Open the downloaded APK and allow **Install unknown apps** when prompted (debug build, not Play Store signed).
-            3. Run checks `TC-001`–`TC-010` from `TESTING_DOCUMENTATION.md`.
-
-            - **SHA-256:** `${{ steps.pkg.outputs.sha256 }}`
-            - **Note:** Phase 1 test build only (no Launcher, Nav Bar, AI, or Play Billing yet). Weather uses the free Open-Meteo API.
+            ### Which APK should I install?
+            - **Recommended — `${{ steps.pkg.outputs.std_name }}` (Play Protect safe)**
+              - Removes `BIND_ACCESSIBILITY_SERVICE` and `BIND_NOTIFICATION_LISTENER_SERVICE` so **Google Play Protect Enhanced Fraud Protection (India & global sideloading)** does not block installation.
+              - Includes Onboarding, Discover, all widgets (except live Music listener), Icon Studio, Wallpapers + Live Parallax, Liquid Glass Engine, Built-in Launcher (without notification dots), Studio previews, AI Theme Studio, Offline Backup, and Community Showcase.
+              - **SHA-256:** `${{ steps.pkg.outputs.std_sha }}`
+            - **Optional — `${{ steps.pkg.outputs.full_name }}` (Power users / ADB only)**
+              - Includes optional Accessibility Nav Bar & Notification Listener services; browser sideloading may be blocked by Play Protect Enhanced Fraud Protection.
+              - **SHA-256:** `${{ steps.pkg.outputs.full_sha }}`

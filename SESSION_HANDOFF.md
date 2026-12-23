@@ -6,10 +6,9 @@
 
 - **Last updated:** 2026-12-23
 - **Active branch:** `main`
-- **Current state:** **Phases 0, 1, 2, and 3 implemented across 20 Gradle modules (`v0.3.0-alpha.1`).**
-- **Automated verification:** `./gradlew testDebugUnitTest :app:assembleDebug :app:lintDebug` → **EXIT 0 (`20/20` unit tests passed, `0` lint errors, CI run `51324461239` green).**
-- **Downloadable test APK (`v0.3.0-alpha.1`):** `https://github.com/SureshkrishnaB-DataEngineer/Widgetz/releases/download/v0.3.0-alpha.1/Widgetz-v0.3.0-alpha.1-debug.apk` (SHA-256 `c34f850409965d4a07eda957345a75063f8e88805aa690c0098de9b8d570d4da`).
-- **Next recommended action:** Test `v0.3.0-alpha.1` on real Android devices across OEM brands (covering Phase 2 & Phase 3 items), fix any device-specific issues found, then configure external accounts only when ready to launch publicly (Play Console signing/Billing, Firebase free tier, Cloudflare Worker Gemini proxy).
+- **Current state:** **Phases 0–3 implemented (`v0.3.1-alpha.1`) with `standard` (Play Protect safe) and `full` flavors (`DEC-009`).**
+- **Play Protect fix:** `app/src/standard/AndroidManifest.xml` removes `BIND_ACCESSIBILITY_SERVICE` and `BIND_NOTIFICATION_LISTENER_SERVICE` so sideloaded APKs are not blocked by Google Play Protect Enhanced Fraud Protection.
+- **Next recommended action:** Test `Widgetz-v0.3.1-alpha.1-standard-debug.apk` on real Android devices and log feedback.
 
 ---
 

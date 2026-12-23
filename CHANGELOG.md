@@ -4,6 +4,17 @@
 
 ---
 
+## [v0.3.1-alpha.1 — Play Protect Safe Fix] — 2026-12-23
+
+### Fixed
+- **Google Play Protect Enhanced Fraud Protection install block:** Added `standard` (default, Play Protect safe) and `full` (optional ADB/Play-review) Gradle product flavors (`DEC-009`).
+- `app/src/standard/AndroidManifest.xml` strips `BIND_ACCESSIBILITY_SERVICE` and `BIND_NOTIFICATION_LISTENER_SERVICE` via `tools:node="remove"`.
+- Verified merged `standardDebug` manifest contains **zero** restricted fraud-trigger services or permissions.
+- Updated `.github/workflows/android-ci.yml` to build & attach both `standard` and `full` debug APKs on `v*` tags.
+- Bumped version to `versionCode = 4`, `versionName = "0.3.1-alpha.1"`.
+
+---
+
 ## [Phase 3 — Ecosystem, Overlays & Monetization (`v0.3.0-alpha.1`)] — 2026-12-23
 
 ### Added

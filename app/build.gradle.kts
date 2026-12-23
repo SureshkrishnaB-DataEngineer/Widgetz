@@ -12,9 +12,21 @@ android {
         applicationId = "com.widgetz.app"
         minSdk = 29
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.3.0-alpha.1"
+        versionCode = 4
+        versionName = "0.3.1-alpha.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("standard") {
+            dimension = "distribution"
+            // Removes AccessibilityService & NotificationListenerService for Play Protect safe sideloading.
+        }
+        create("full") {
+            dimension = "distribution"
+            // Includes optional AccessibilityService & NotificationListenerService (requires ADB / Play review).
+        }
     }
 
     buildTypes {

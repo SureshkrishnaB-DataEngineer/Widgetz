@@ -77,3 +77,12 @@
 - **Problem:** Project must remain fully understandable and resumable across AI models, accounts, environments, and session interruptions.
 - **Selected Approach:** Maintain 16 cross-linked Markdown docs in `main`, led by `AGENTS.md` and `SESSION_HANDOFF.md`, updated on every milestone.
 - **Consequences:** Small documentation overhead per task; eliminates reliance on ephemeral chat memory.
+
+### `DEC-009` — Dual Gradle Product Flavors (`standard` vs. `full`) for Play Protect Compatibility
+- **Date:** 2026-12-23
+- **Status:** `ACCEPTED`
+- **Problem:** Sideloading `v0.3.0-alpha.1` triggered Google Play Protect Enhanced Fraud Protection (*"App blocked to protect your device — This app can request access to sensitive data"*) because the merged manifest declared `BIND_ACCESSIBILITY_SERVICE` and `BIND_NOTIFICATION_LISTENER_SERVICE`.
+- **Selected Approach:** Split `:app` into two flavors:
+  - `standard` (recommended default): strips both services via `app/src/standard/AndroidManifest.xml` (`tools:node="remove"`) so sideloading installs cleanly without Play Protect blocks.
+  - `full` (optional): keeps both services for ADB/USB testing or Play Console reviewed releases.
+- **Consequences:** Users in India and regions enforcing Play Protect Enhanced Fraud Protection can install and test `Widgetz` cleanly right away while retaining the full optional architecture in source control.

@@ -46,6 +46,7 @@
 | 2026-12-23 | Phase 1 (`TASK-116`) | Real-device test confirmation (user-reported) | — | — | User reported *"Everything is tested, go on the build."* (individual OEM model matrix not recorded in chat). |
 | 2026-12-23 | Phase 2 (`TASK-211`) | `./gradlew testDebugUnitTest :app:assembleDebug :app:lintDebug` (Cloud VM, 19 modules) | 16 | 0 | Added `GlassTierResolverTest` (4/4), `IconPackFilterParserTest` (2/2), `AiThemeEngineTest` (2/2). Built `app-debug.apk` (`64 MB`, `v0.2.0-alpha.1`). Lint: **0 errors**, 54 version-update warnings. |
 | 2026-12-23 | Phase 3 (`TASK-306`) | `./gradlew testDebugUnitTest :app:assembleDebug :app:lintDebug` (Cloud VM, 20 modules) | 20 | 0 | Added `SmartFolderCategorizerTest` (1/1), `AiSafetyAndQuotaTest` (2/2), `CommunityCatalogTest` (1/1). Built `app-debug.apk` (`64 MB`, `v0.3.0-alpha.1`). Lint: **0 errors**, 54 version-update warnings. |
+| 2026-12-23 | Fix (`v0.3.1-alpha.1`) | `./gradlew :app:assembleStandardDebug :app:lintStandardDebug` + merged manifest audit | — | 0 | `BUILD SUCCESSFUL` (`1m 53s`). Verified zero `BIND_ACCESSIBILITY_SERVICE`, `BIND_NOTIFICATION_LISTENER_SERVICE`, `SYSTEM_ALERT_WINDOW`, or SMS permissions in merged `standardDebug` manifest. |
 
 ## 5. Fixed Issues During Initial Build
 1. `:core:restore` could not access `androidx.room.RoomDatabase` supertype — changed `room-runtime`/`room-ktx` to `api(...)` in `core/database/build.gradle.kts`.
