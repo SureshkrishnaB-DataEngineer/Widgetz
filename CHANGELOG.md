@@ -17,6 +17,7 @@
 
 ### Verification
 - `./gradlew testDebugUnitTest :app:assembleDebug :app:lintDebug` → `BUILD SUCCESSFUL` (`20/20` tests passed, `0` lint errors, `54` version-update warnings, `64 MB` debug APK).
+- GitHub Actions CI (`51324461239`) passed and published pre-release **`v0.3.0-alpha.1`** (`Widgetz-v0.3.0-alpha.1-debug.apk`, SHA-256 `c34f850409965d4a07eda957345a75063f8e88805aa690c0098de9b8d570d4da`).
 - Real-device QA & external service activation (Play Billing, live cloud moderation/Gemini proxy): **Pending (`NEEDS TESTING`)**.
 
 ---
